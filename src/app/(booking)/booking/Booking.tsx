@@ -301,6 +301,10 @@ export default function Booking({ initialBookingData }: BookingProps) {
                               const isCancelled =
                                 item?.status === "contractor_cancel" ||
                                 item?.status === "customer_cancel";
+                              const isCancelledStatus =
+                                isCancelled ||
+                                (activeTab === "cancelled" &&
+                                  item?.status === "cancelled");
                               const isUpcoming = item?.status === "upcoming";
                               const isOngoing = item?.status === "ongoing";
                               const isContractorReschedule =
@@ -496,7 +500,7 @@ export default function Booking({ initialBookingData }: BookingProps) {
                                             </>
                                           )}
                                         </div>
-                                        {isCancelled && (
+                                        {isCancelledStatus && (
                                           <div className="plumbing-top">
                                             <p className="plm">
                                               <p>{`${item?.quoteNumber}`}</p>
@@ -512,7 +516,10 @@ export default function Booking({ initialBookingData }: BookingProps) {
                                                   src="images/inner-page/in-progress.svg"
                                                   alt=""
                                                 />
-                                                {item?.status}
+                                                {item?.status
+                                                  ? item.status.charAt(0).toUpperCase() +
+                                                    item.status.slice(1)
+                                                  : item?.status}
                                               </p>
                                             </div>
                                           </div>
@@ -547,7 +554,10 @@ export default function Booking({ initialBookingData }: BookingProps) {
                                                   src="images/inner-page/in-progress.svg"
                                                   alt=""
                                                 />
-                                                {item?.status}
+                                                {item?.status
+                                                  ? item.status.charAt(0).toUpperCase() +
+                                                    item.status.slice(1)
+                                                  : item?.status}
                                               </p>
                                             </div>
                                           </div>
@@ -570,7 +580,7 @@ export default function Booking({ initialBookingData }: BookingProps) {
                                             : "-"}
                                         </p>
                                         {/* Amount display for finished/canceled jobs */}
-                                        {(isCancelled || isCompleted) && (
+                                        {(isCancelledStatus || isCompleted) && (
                                           <p className="service-cost">
                                             Amount :
                                             <span>{`$ ${item?.payment?.totalAmount ?? 0
@@ -1038,7 +1048,7 @@ export default function Booking({ initialBookingData }: BookingProps) {
                                                 </div>
                                               </div>
                                             )}
-                                          {isCancelled && activeTab !== "Cancelled" && activeTab !== "Previous" && (
+                                          {isCancelled && activeTab !== "cancelled" && (
                                             <div className="service-quotes my-booking">
                                               <div className="home-quotes-cta">
                                                 <button

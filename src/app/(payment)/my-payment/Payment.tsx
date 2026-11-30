@@ -5,6 +5,20 @@ import { globalServerRequest } from '@/actions/globalApi'
 import LogoLoader from '@/components/common/LogoLoader'
 import { MdSubscriptions } from 'react-icons/md'
 
+const paymentStatusStyles: Record<string, { color: string; backgroundColor: string }> = {
+    all: { color: '#808080', backgroundColor: 'rgba(128, 128, 128, 0.15)' },
+    pending: { color: 'rgb(217, 166, 51)', backgroundColor: 'rgb(255, 242, 217)' },
+    unpaid: { color: 'rgb(217, 166, 51)', backgroundColor: 'rgb(255, 242, 217)' },
+    paid: { color: '#34C759', backgroundColor: '#E5F5E5' },
+    refund_initiated: { color: 'rgb(51, 128, 217)', backgroundColor: 'rgb(224, 240, 255)' },
+    refunded: { color: 'rgb(38, 166, 140)', backgroundColor: 'rgb(217, 245, 237)' },
+};
+
+const paymentStatusLabels: Record<string, string> = {
+    refund_initiated: 'Refund initiated',
+    refunded: 'Refund Completed',
+};
+
 const Payment = () => {
     const router = useRouter()
     const [activeTab, setActiveTab] = useState('all');
@@ -141,11 +155,13 @@ const Payment = () => {
                                                 ) : (
                                                     <>
                                                         {payments.map((item) => {
-                                                            const isPaid = item.status === 'paid';
-                                                            const isPending = item.status === 'pending' || item.status === 'unpaid';
-                                                            const statusText = item.status
-                                                                ? item.status.charAt(0).toUpperCase() + item.status.slice(1)
-                                                                : 'Pending';
+                                                            const status = String(item.status || 'pending').toLowerCase();
+                                                            const isPaid = status === 'paid';
+                                                            const isPending = status === 'pending' || status === 'unpaid';
+                                                            const isSubscription = String(item.type || '').toLowerCase() === 'subscription';
+                                                            const statusText = paymentStatusLabels[status] ||
+                                                                status.charAt(0).toUpperCase() + status.slice(1);
+                                                            const statusStyle = paymentStatusStyles[status] || paymentStatusStyles.all;
                                                             const title = item.category_name
                                                                 ? `${item.category_name}${item.sub_categories && item.sub_categories.length > 0 ? ` - ${item.sub_categories.join(', ')}` : ''}`
                                                                 : `Payment for ${item.type || 'Booking'}`;
@@ -153,14 +169,43 @@ const Payment = () => {
                                                             const { date, time } = formatPaidAt(item.paid_at || item.created_at);
                                                             const checkoutUrl = `/checkout?booking_id=${item.booking_id}&initialpayment=${item.payment_type === 'initial' ? item.amount : 0}&remaingPayment=${item.payment_type === 'full' ? item.amount : 0}&paymenttype=${item.payment_type}`;
                                                             return (
-                                                                <div className="my-payments-body" key={item.transaction_id || item.id}>
+                                                                <div
+                                                                    className="my-payments-body"
+                                                                    key={item.transaction_id || item.id}
+                                                                    onClick={isSubscription ? () => router.push('/choose-plan') : undefined}
+                                                                    onKeyDown={isSubscription ? (event) => {
+                                                                        if (event.key === 'Enter' && event.target === event.currentTarget) {
+                                                                            router.push('/choose-plan');
+                                                                        }
+                                                                    } : undefined}
+                                                                    role={isSubscription ? 'link' : undefined}
+                                                                    tabIndex={isSubscription ? 0 : undefined}
+                                                                    style={isSubscription ? { cursor: 'pointer' } : undefined}
+                                                                >
                                                                     <div className="left-payments-body">
                                                                         <div className="plumbing-icon">
                                                                             {/* <img src={item?.booking_image || <MdSubscriptions/>} alt={title} /> */}
                                                                             
 
-                                                                                <div className="booking-image">
-                                                                                {item?.booking_image ? (
+                                                                                <div
+                                                                                    className="booking-image"
+                                                                                    style={isSubscription ? {
+                                                                                        width: '122px',
+                                                                                        height: '100px',
+                                                                                        display: 'flex',
+                                                                                        alignItems: 'center',
+                                                                                        justifyContent: 'center',
+                                                                                        borderRadius: '12px',
+                                                                                        background: 'linear-gradient(to bottom right, #991318, #D32F2F)',
+                                                                                    } : undefined}
+                                                                                >
+                                                                                {isSubscription ? (
+                                                                                    <img
+                                                                                        src="/images/inner-page/subscription-crown.svg"
+                                                                                        alt="Subscription"
+                                                                                        style={{ width: '72px', height: '72px', objectFit: 'contain' }}
+                                                                                    />
+                                                                                ) : item?.booking_image ? (
                                                                                     <img src={item.booking_image} alt={title} />
                                                                                 ) : (
                                                                                     <MdSubscriptions size={122} />
@@ -174,7 +219,7 @@ const Payment = () => {
                                                                         <div className={`paid ${isPending ? 'pending' : ''}`}>
                                                                             <h5>
                                                                                 {title}
-                                                                                <span>
+                                                                                <span style={statusStyle}>
                                                                                     <img
                                                                                         src={isPaid ? "images/inner-page/paidcircle-tick.svg" : "images/inner-page/pending-clock-icon.svg"}
                                                                                         alt=""
@@ -188,7 +233,15 @@ const Payment = () => {
                                                                     </div>
 
                                                                     <div className="right-payments-body">
-                                                                        <button className="secondary-cta" onClick={() => router.push(`/view-booking-detail?bookingId=${item.booking_id}`)}>
+                                                                        <button
+                                                                            className="secondary-cta"
+                                                                            onClick={(event) => {
+                                                                                event.stopPropagation();
+                                                                                router.push(isSubscription
+                                                                                    ? '/choose-plan'
+                                                                                    : `/view-booking-detail?bookingId=${item.booking_id}`);
+                                                                            }}
+                                                                        >
                                                                             View Job
                                                                         </button>
                                                                         {/* {isPending && (
