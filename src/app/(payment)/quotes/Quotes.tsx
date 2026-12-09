@@ -60,6 +60,7 @@ export default function Quotes() {
       ).detail;
 
       if (notificationStatus) {
+        requestSequenceRef.current += 1;
         setActiveTab(notificationStatus.toLowerCase());
         setPageNo(1);
         setQuotes([]);
@@ -78,6 +79,7 @@ export default function Quotes() {
         return;
       }
 
+      requestSequenceRef.current += 1;
       setActiveTab("requested");
       setPageNo(1);
       setQuotes([]);
@@ -171,6 +173,7 @@ export default function Quotes() {
 useEffect(() => {
   if (!status) return;
 
+  requestSequenceRef.current += 1;
   const newStatus = status.toLowerCase();
 
   setActiveTab(newStatus);
@@ -331,7 +334,12 @@ useEffect(() => {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore && !loading) {
+        if (
+          entries[0].isIntersecting &&
+          hasMore &&
+          !loading &&
+          quotes.length > 0
+        ) {
           setPageNo((prev) => prev + 1);
         }
       },
@@ -348,7 +356,7 @@ useEffect(() => {
         observer.unobserve(currentTarget);
       }
     };
-  }, [hasMore, loading]);
+  }, [hasMore, loading, quotes.length]);
 
   const [expandedQuotes, setExpandedQuotes] = useState<Record<number, boolean>>(
     {}
@@ -482,6 +490,7 @@ useEffect(() => {
                                   type="button"
                                   onClick={() => {
                                     if (activeTab !== item.toLowerCase()) {
+                                      requestSequenceRef.current += 1;
                                       setActiveTab(item.toLowerCase());
                                       setPageNo(1);
                                       setQuotes([]);

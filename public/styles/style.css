@@ -2342,21 +2342,18 @@ a.primary-cta.requ-suc {
   font-weight: 600;
 }
 
-.my-payments-body .paid h5 span {
-  background-color: #2ab50033;
-  color: #2ab500;
+.my-payments-body .payment-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 6px 12px;
   border-radius: 30px;
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
-.my-payments-body .paid.pending h5 span {
-  background-color: #ffc44433;
-  color: #ffc444;
-}
-
-.my-payments-body .paid h5 span img {
+.my-payments-body .payment-status-badge img {
   width: 15px;
   height: 15px;
 }
@@ -2385,7 +2382,7 @@ a.primary-cta.requ-suc {
 .my-payments-body {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: stretch;
   padding: 10px;
   border-radius: 30px;
   border: 1px solid #99131833;
@@ -2413,7 +2410,10 @@ a.primary-cta.requ-suc {
 
 .right-payments-body {
   display: flex;
-  gap: 15px;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 button.primary-cta img {
@@ -3438,10 +3438,14 @@ p.body-text a {
 
 .select-time-in {
   width: 58%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .select-date-time-inner {
   display: flex;
+  align-items: stretch;
   gap: 20px;
 }
 
@@ -3460,6 +3464,33 @@ p.body-text a {
   max-height: 220px;
   overflow-y: auto;
   padding-right: 4px;
+}
+
+@media (min-width: 768px) {
+  #select-date-time-popup .select-date-time-inner {
+    position: relative;
+  }
+
+  #select-date-time-popup .select-time-in {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: calc(42% + 20px);
+    width: auto;
+  }
+
+  #select-date-time-popup .select-time-btn-grp {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 999px) {
+  #select-date-time-popup .select-time-in {
+    left: calc(50% + 20px);
+  }
 }
 
 .select-time-btn-grp label {

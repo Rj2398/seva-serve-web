@@ -503,7 +503,13 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                         <span>Get upto 20% OFF more</span>
                         <button
                           type="button"
-                          onClick={() => router.push("/choose-plan")}
+                          onClick={() =>
+                            router.push(
+                              bookingId
+                                ? `/choose-plan?return_to=checkout&return_booking_id=${encodeURIComponent(bookingId)}`
+                                : "/choose-plan"
+                            )
+                          }
                           style={{
                             border: "none",
                             borderRadius: "16px",
@@ -513,6 +519,7 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                             fontSize: "12px",
                             cursor: "pointer",
                             whiteSpace: "nowrap",
+                            marginTop: "8px",
                           }}
                         >
                           Subscribe Now

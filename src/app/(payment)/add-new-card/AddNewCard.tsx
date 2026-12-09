@@ -130,6 +130,14 @@ function AddNewCardForm() {
   const planType = searchParams.get("type");
   const planAmount = searchParams.get("amount");
   const quoteId = searchParams.get("quote_id");
+  const returnToCheckout =
+    searchParams.get("return_to") === "checkout" &&
+    Boolean(searchParams.get("return_booking_id"));
+  const returnBookingId = searchParams.get("return_booking_id");
+  const checkoutReturnParams =
+    returnToCheckout && returnBookingId
+      ? `&return_to=checkout&return_booking_id=${encodeURIComponent(returnBookingId)}`
+      : "";
 
   const [holderName, setHolderName] = useState("");
   const [cardNumber, setCardNumber] = useState("");
@@ -382,7 +390,7 @@ zQIDAQAB
           );
         } else if (planId && planId !== "null" && planAmount && planAmount !== "null") {
           router.push(
-            `/payment-method?subscription_plan_id=${planId}&type=${planType || ""}&amount=${planAmount}`
+            `/payment-method?subscription_plan_id=${planId}&type=${planType || ""}&amount=${planAmount}${checkoutReturnParams}`
           );
         } else {
           router.push("/payment-method");

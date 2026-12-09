@@ -2632,3 +2632,10 @@ a.primary-cta img {
         padding: 15px;
     }
 }
+
+@media only screen and (max-width: 767px) {
+    .my-payments-body .right-payments-body {
+        width: 100%;
+        align-items: flex-end;
+    }
+}

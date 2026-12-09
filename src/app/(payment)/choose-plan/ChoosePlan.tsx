@@ -44,10 +44,20 @@ export default function ChoosePlan({ initialPlanData }: PlanProps) {
       return;
     }
 
+    const paymentParams = new URLSearchParams({
+      subscription_plan_id: String(planId),
+      type: String(planType),
+      amount: String(planAmount),
+    });
+    const currentParams = new URLSearchParams(window.location.search);
+    const returnBookingId = currentParams.get("return_booking_id");
+    if (currentParams.get("return_to") === "checkout" && returnBookingId) {
+      paymentParams.set("return_to", "checkout");
+      paymentParams.set("return_booking_id", returnBookingId);
+    }
+
     router.push(
-      hasCard
-        ? `/payment-method?subscription_plan_id=${planId}&type=${planType}&amount=${planAmount}`
-        : `/add-new-card?subscription_plan_id=${planId}&type=${planType}&amount=${planAmount}`
+      `${hasCard ? "/payment-method" : "/add-new-card"}?${paymentParams.toString()}`
     );
   };
 

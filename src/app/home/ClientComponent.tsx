@@ -2108,10 +2108,6 @@ useEffect(() => {
       <WelcomeModal
         isOpen={showWelcomeModal}
         setIsOpen={setShowWelcomeModal}
-        onConfirm={() => {
-          localStorage.setItem("hasSeenWelcomeModal", "true");
-          router.push("/edit-profile");
-        }}
         onClose={() => {
           localStorage.setItem("hasSeenWelcomeModal", "true");
           const hasSeenAddCard = localStorage.getItem("hasSeenAddCardModal");

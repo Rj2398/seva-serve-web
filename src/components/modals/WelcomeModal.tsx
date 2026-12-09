@@ -5,11 +5,10 @@ import React, { useEffect, useRef } from "react";
 interface WelcomeModalProps {
     isOpen: boolean;
     setIsOpen: (isOpen: boolean) => void;
-    onConfirm?: () => void; // 💡 Optional callback function passed from parent
     onClose?: () => void;
 }
 
-const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, setIsOpen, onConfirm, onClose }) => {
+const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, setIsOpen, onClose }) => {
     const modalRef = useRef<HTMLDivElement>(null);
 
     // Sync React's isOpen prop with Bootstrap's programmatic Modal instance
@@ -43,27 +42,15 @@ const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, setIsOpen, onConfir
         };
     }, [isOpen, setIsOpen]);
 
-    const handleExploreService = () => {
-        // 1. SAVE LOGIN STATUS
-        localStorage.setItem("isLoggedIn", "true");
-        window.dispatchEvent(new Event("loginStatusChanged"));
-
-        // 2. CLOSE THIS MODAL Programmatically via State
+    const handleClose = () => {
         setIsOpen(false);
+        onClose?.();
+    };
 
-        // 3. EXECUTE THE CALLBACK IF PROVIDED BY PARENT
-        if (onConfirm) {
-            onConfirm();
-        } else {
-            // Fallback: If no callback is passed, run your default daisy-chain behavior
-            const nextModal = document.getElementById("add-Your-Card");
-            if (nextModal) {
-                const bootstrap = (window as any).bootstrap;
-                const nextInstance =
-                    bootstrap.Modal.getInstance(nextModal) || new bootstrap.Modal(nextModal);
-                nextInstance.show();
-            }
-        }
+    const handleExploreService = () => {
+        localStorage.setItem("isLoggedIn", "true");
+        handleClose();
+        window.dispatchEvent(new Event("loginStatusChanged"));
     };
 
     return (
@@ -81,10 +68,7 @@ const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, setIsOpen, onConfir
                         <button
                             type="button"
                             className="btn-close"
-                            onClick={() => {
-                                setIsOpen(false);
-                                if (onClose) onClose();
-                            }}
+                            onClick={handleClose}
                             aria-label="Close"
                         ></button>
                     </div>

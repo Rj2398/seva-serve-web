@@ -482,12 +482,64 @@ const NotificationDropdown = () => {
 // };
 
 
+const getQuoteNotificationStatus = (
+  title: string,
+  meta: Record<string, unknown>,
+  screenType: string
+) => {
+  if (title.includes("additional task")) return "Received";
+  if (title.includes("reject") || title.includes("declin")) return "Rejected";
+  if (title.includes("accept") || title.includes("approv")) return "Accepted";
+  if (title.includes("ready") || title.includes("received")) return "Received";
+  if (
+    title.includes("request") ||
+    title.includes("submit") ||
+    title.includes("pending")
+  ) {
+    return "Requested";
+  }
+
+  const rawStatus =
+    meta?.quote_status ?? meta?.quoteStatus ?? meta?.status ?? "";
+  const metadataStatus = String(rawStatus)
+    .trim()
+    .toLowerCase()
+    .replace(/[-\s]+/g, "_")
+    .replace(/^(quote_status|quote)_/, "");
+
+  if (metadataStatus.includes("additional_task")) {
+    return "Received";
+  }
+  if (
+    ["requested", "request", "pending", "request_quote", "quote_request"].includes(
+      metadataStatus
+    )
+  ) {
+    return "Requested";
+  }
+  if (["accepted", "accept", "approved", "approv"].includes(metadataStatus)) {
+    return "Accepted";
+  }
+  if (["rejected", "reject", "declined", "declin"].includes(metadataStatus)) {
+    return "Rejected";
+  }
+  if (["received", "ready"].includes(metadataStatus)) {
+    return "Received";
+  }
+
+  if (screenType === "request_quote" || screenType === "quote_request") {
+    return "Requested";
+  }
+
+  return "Received";
+};
+
 const handleRedirection = (notif: any) => {
   if (!notif) return;
 
   console.log("Clicked notification:", notif);
 
-  let meta = notif.meta || {};
+  let meta = notif.meta || notif.metadata || {};
 
   if (typeof meta === "string") {
     try {
@@ -499,15 +551,23 @@ const handleRedirection = (notif: any) => {
   }
 
   const screenType = String(
-    meta?.screen_type || meta?.screenType || ""
+    meta?.screen_type ||
+      meta?.screenType ||
+      notif?.screen_type ||
+      notif?.screenType ||
+      ""
   )
     .trim()
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
     .toLowerCase()
-    .replace(/[-\s]/g, "_");
+    .replace(/[-\s]+/g, "_");
 
-  const targetId = meta?.target_id;
-  const quoteId = meta?.quote_id;
-  const bookingId = meta?.booking_id;
+  const targetId =
+    meta?.target_id || meta?.targetId || notif?.target_id || notif?.targetId;
+  const quoteId =
+    meta?.quote_id || meta?.quoteId || notif?.quote_id || notif?.quoteId;
+  const bookingId =
+    meta?.booking_id || meta?.bookingId || notif?.booking_id || notif?.bookingId;
   const isQuoteRemarks = [
     "quote_remarks",
     "quote_remark",
@@ -538,6 +598,8 @@ const handleRedirection = (notif: any) => {
       break;
     }
 
+    case "request_quote":
+    case "quote_request":
     case "quote": {
       const id = quoteId || targetId;
 
@@ -546,25 +608,7 @@ const handleRedirection = (notif: any) => {
         return;
       }
 
-      if (title.includes("reject") || title.includes("declin")) {
-        quoteStatus = "Rejected";
-      } else if (title.includes("accept") || title.includes("approv")) {
-        quoteStatus = "Accepted";
-      } else if (title.includes("ready") || title.includes("received")) {
-        quoteStatus = "Received";
-      } else if (
-        title.includes("request") ||
-        title.includes("submit") ||
-        title.includes("pending")
-      ) {
-        quoteStatus = "Requested";
-      } else {
-        quoteStatus =
-          meta?.quote_status ||
-          meta?.quoteStatus ||
-          meta?.status ||
-          "Received";
-      }
+      quoteStatus = getQuoteNotificationStatus(title, meta, screenType);
 
       url = `/quotes?status=${encodeURIComponent(String(quoteStatus))}&quoteId=${encodeURIComponent(
         String(id)
@@ -625,9 +669,29 @@ const handleRedirection = (notif: any) => {
       console.log("General notification:", notif);
       return;
 
-    default:
+    default: {
+      const isUnclassifiedQuoteNotification =
+        screenType.includes("quote") ||
+        (!screenType && (title.includes("quote") || title.includes("additional task")));
+
+      if (isUnclassifiedQuoteNotification) {
+        const id = quoteId || targetId;
+
+        if (!id) {
+          console.error("Quote ID missing:", notif);
+          return;
+        }
+
+        quoteStatus = getQuoteNotificationStatus(title, meta, screenType);
+        url = `/quotes?status=${encodeURIComponent(
+          quoteStatus
+        )}&quoteId=${encodeURIComponent(String(id))}`;
+        break;
+      }
+
       console.warn("Unknown screen_type:", screenType, notif);
       return;
+    }
   }
 
   if (!url) return;

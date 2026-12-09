@@ -219,13 +219,6 @@ const Payment = () => {
                                                                         <div className={`paid ${isPending ? 'pending' : ''}`}>
                                                                             <h5>
                                                                                 {title}
-                                                                                <span style={statusStyle}>
-                                                                                    <img
-                                                                                        src={isPaid ? "images/inner-page/paidcircle-tick.svg" : "images/inner-page/pending-clock-icon.svg"}
-                                                                                        alt=""
-                                                                                    />
-                                                                                    {statusText}
-                                                                                </span>
                                                                             </h5>
                                                                             <p>{date} {time ? `• ${time}` : ''}</p>
                                                                             <p className="amount">Amount : <span>{amountText}</span></p>
@@ -233,17 +226,24 @@ const Payment = () => {
                                                                     </div>
 
                                                                     <div className="right-payments-body">
-                                                                        <button
-                                                                            className="secondary-cta"
-                                                                            onClick={(event) => {
-                                                                                event.stopPropagation();
-                                                                                router.push(isSubscription
-                                                                                    ? '/choose-plan'
-                                                                                    : `/view-booking-detail?bookingId=${item.booking_id}`);
-                                                                            }}
-                                                                        >
-                                                                            View Job
-                                                                        </button>
+                                                                        <span className="payment-status-badge" style={statusStyle}>
+                                                                            <img
+                                                                                src={isPaid ? "images/inner-page/paidcircle-tick.svg" : "images/inner-page/pending-clock-icon.svg"}
+                                                                                alt=""
+                                                                            />
+                                                                            {statusText}
+                                                                        </span>
+                                                                        {!isSubscription && (
+                                                                            <button
+                                                                                className="secondary-cta"
+                                                                                onClick={(event) => {
+                                                                                    event.stopPropagation();
+                                                                                    router.push(`/view-booking-detail?bookingId=${item.booking_id}`);
+                                                                                }}
+                                                                            >
+                                                                                View Job
+                                                                            </button>
+                                                                        )}
                                                                         {/* {isPending && (
                                                                             <button
                                                                                 className="primary-cta"

@@ -64,6 +64,14 @@ function PaymentMethodContent({ initialCardsData }: CardProps) {
   const rawPlanAmount = searchParams.get("amount");
   const planAmount = rawPlanAmount && rawPlanAmount !== "null" && rawPlanAmount !== "undefined" ? rawPlanAmount : null;
 
+  const returnBookingId = searchParams.get("return_booking_id");
+  const returnToCheckout =
+    searchParams.get("return_to") === "checkout" && Boolean(returnBookingId);
+  const checkoutReturnParams =
+    returnToCheckout && returnBookingId
+      ? `&return_to=checkout&return_booking_id=${encodeURIComponent(returnBookingId)}`
+      : "";
+
   const initialPaymentNum = initialpayment ? parseFloat(initialpayment) : 0;
   const remainingPaymentNum = remainingPayment ? parseFloat(remainingPayment) : 0;
   const planAmountNum = planAmount ? parseFloat(planAmount) : 0;
@@ -254,7 +262,11 @@ useEffect(() => {
         { id: toastId }
       );
 
-      router.push("/");
+      router.push(
+        returnToCheckout && returnBookingId
+          ? `/checkout?booking_id=${encodeURIComponent(returnBookingId)}`
+          : "/"
+      );
     } else {
       paymentLockRef.current = false;
 
@@ -390,7 +402,7 @@ useEffect(() => {
                           bookingId || quoteId
                             ? `/add-new-card?booking_id=${bookingId || ""}&quote_id=${quoteId || ""}&initialpayment=${initialpayment || ""}&remaingPayment=${remainingPayment || ""}&paymenttype=${paymenttype || ""}`
                             : planId && planAmount
-                              ? `/add-new-card?subscription_plan_id=${planId}&type=${planType || ""}&amount=${planAmount}`
+                              ? `/add-new-card?subscription_plan_id=${planId}&type=${planType || ""}&amount=${planAmount}${checkoutReturnParams}`
                               : `/add-new-card`
                         }
                       className="primary-cta"
