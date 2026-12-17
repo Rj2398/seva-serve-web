@@ -1,21 +1,21 @@
 importScripts(
-  "https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"
+  "https://www.gstatic.com/firebasejs/12.17.1/firebase-app-compat.js"
 );
 
 importScripts(
-  "https://www.gstatic.com/firebasejs/11.9.1/firebase-messaging-compat.js"
+  "https://www.gstatic.com/firebasejs/12.17.1/firebase-messaging-compat.js"
 );
 
-firebase.initializeApp({
-  apiKey: "AIzaSyAIm7xSHUBQiAXads7zbhGzx6ahYXeJgkc",
-  authDomain: "sevaserve-llc-6b56c.firebaseapp.com",
-  projectId: "sevaserve-llc-6b56c",
-  storageBucket: "sevaserve-llc-6b56c.firebasestorage.app",
-  messagingSenderId: "598779147689",
-  appId: "1:598779147689:web:82cc79ff148f146a5fc0b8",
-});
+const NAVIGATION_MESSAGE_TYPE = "SEVASERVE_NOTIFICATION_NAVIGATION";
+const NAVIGATION_CHANNEL_NAME = "sevaserve-notification-navigation";
 
-const messaging = firebase.messaging();
+const QUOTE_SCREEN_TYPES = new Set([
+  "quote",
+  "quote_remarks",
+  "quote_remark",
+  "request_quote",
+  "quote_request",
+]);
 
 const parseNotificationObject = (value) => {
   if (typeof value === "string") {
@@ -36,16 +36,21 @@ const parseNotificationObject = (value) => {
 };
 
 const getNotificationData = (payload) => {
-  const data = parseNotificationObject(payload?.data);
-  const nestedData = parseNotificationObject(data.data);
+  const rawData = parseNotificationObject(payload?.data);
+  const fcmMsg = parseNotificationObject(rawData.FCM_MSG || payload?.FCM_MSG);
+  const fcmMsgData = parseNotificationObject(fcmMsg.data);
+  const fcmMsgNotification = parseNotificationObject(fcmMsg.notification);
+  const nestedData = parseNotificationObject(rawData.data || fcmMsgData.data);
   const meta = parseNotificationObject(
-    data.meta || nestedData.meta || payload?.meta
+    rawData.meta || fcmMsgData.meta || nestedData.meta || payload?.meta
   );
 
   return {
+    ...fcmMsgNotification,
     ...parseNotificationObject(payload?.notification),
+    ...fcmMsgData,
     ...nestedData,
-    ...data,
+    ...rawData,
     ...meta,
   };
 };
@@ -60,14 +65,17 @@ const getNotificationScreenType = (data) => {
       ""
   )
     .trim()
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
     .toLowerCase()
-    .replace(/[-\s]/g, "_");
+    .replace(/[-\s]+/g, "_");
 
   const titleAndBody = `${data?.title || ""} ${data?.body || ""}`.toLowerCase();
   const isQuoteRemark =
     (screenType.includes("quote") && screenType.includes("remark")) ||
     (screenType.includes("remark") &&
-      Boolean(data?.quote_id || data?.quoteId || data?.target_id || data?.targetId)) ||
+      Boolean(
+        data?.quote_id || data?.quoteId || data?.target_id || data?.targetId
+      )) ||
     (titleAndBody.includes("remark") &&
       (screenType === "quote" ||
         titleAndBody.includes("quote") ||
@@ -76,306 +84,354 @@ const getNotificationScreenType = (data) => {
   return isQuoteRemark ? "quote_remarks" : screenType;
 };
 
+const getQuoteNotificationStatus = (data, screenType) => {
+  const normalizedTitle = String(data?.title || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[.!?]+$/, "");
+
+  const explicitStatus = String(data?.status || "")
+    .trim()
+    .toLowerCase();
+
+  if (
+    screenType === "request_quote" ||
+    screenType === "quote_request" ||
+    normalizedTitle === "quote request submitted" ||
+    explicitStatus === "requested"
+  ) {
+    return "Requested";
+  }
+
+  return "Received";
+};
+
+const resolveNotificationUrl = (data, screenType) => {
+  const targetId = data?.target_id || data?.targetId;
+  const quoteId = data?.quote_id || data?.quoteId;
+  const bookingId = data?.booking_id || data?.bookingId;
+
+  switch (screenType) {
+    case "quote_remarks":
+    case "quote_remark": {
+      const id = quoteId || targetId;
+      if (id) {
+        return `/quotes?status=Requested&quoteId=${encodeURIComponent(
+          String(id)
+        )}&openRemarks=1`;
+      }
+      return "/quotes";
+    }
+
+    case "request_quote":
+    case "quote_request":
+    case "quote": {
+      const id = quoteId || targetId;
+      if (id) {
+        const status = getQuoteNotificationStatus(data, screenType);
+        return `/quotes?status=${encodeURIComponent(
+          status
+        )}&quoteId=${encodeURIComponent(String(id))}`;
+      }
+      return "/quotes";
+    }
+
+    case "job_tracking":
+    case "tracking":
+    case "view_booking_detail": {
+      const id = bookingId || targetId;
+      if (id) {
+        return `/view-booking-detail?bookingId=${encodeURIComponent(
+          String(id)
+        )}`;
+      }
+      return "/";
+    }
+
+    case "payment": {
+      const id = bookingId || targetId;
+      if (id) {
+        return `/my-payment?bookingId=${encodeURIComponent(String(id))}`;
+      }
+      return "/my-payment";
+    }
+
+    case "booking":
+    case "review": {
+      const id = bookingId || targetId;
+      if (id) {
+        return `/booking?bookingId=${encodeURIComponent(String(id))}`;
+      }
+      return "/booking";
+    }
+
+    case "referral":
+    case "referral_earned":
+      return "/referral";
+
+    case "profile":
+      return "/profile";
+
+    case "general":
+      return "/";
+
+    default: {
+      const id = quoteId || targetId;
+      const normalizedTitle = String(data?.title || "").toLowerCase();
+      if (
+        id &&
+        (screenType.includes("quote") ||
+          (!screenType &&
+            (normalizedTitle.includes("quote") ||
+              normalizedTitle.includes("additional task"))))
+      ) {
+        const status = getQuoteNotificationStatus(data, screenType);
+        return `/quotes?status=${encodeURIComponent(
+          status
+        )}&quoteId=${encodeURIComponent(String(id))}`;
+      }
+
+      console.warn(
+        "[firebase-messaging-sw.js] Unknown screen_type:",
+        screenType
+      );
+      return "/";
+    }
+  }
+};
+
+const getTabPathname = (tab) => {
+  try {
+    return new URL(tab.url).pathname;
+  } catch {
+    return "";
+  }
+};
+
+const pickBestTab = (tabs) => {
+  if (!tabs.length) return null;
+  return (
+    tabs.find((tab) => tab.focused) ||
+    tabs.find((tab) => tab.visibilityState === "visible") ||
+    tabs[0]
+  );
+};
+
+const selectTargetTab = (projectTabs, screenType, targetPathname) => {
+  if (!projectTabs.length) return null;
+
+  if (QUOTE_SCREEN_TYPES.has(screenType)) {
+    const quotesTabs = projectTabs.filter(
+      (tab) => getTabPathname(tab) === "/quotes"
+    );
+    if (quotesTabs.length > 0) {
+      return pickBestTab(quotesTabs);
+    }
+  }
+
+  if (targetPathname && targetPathname !== "/") {
+    const sameRouteTabs = projectTabs.filter(
+      (tab) => getTabPathname(tab) === targetPathname
+    );
+    if (sameRouteTabs.length > 0) {
+      return pickBestTab(sameRouteTabs);
+    }
+  }
+
+  return pickBestTab(projectTabs);
+};
+
+// Ensure newly installed/updated root-scope SW claims open SevaServe tabs immediately.
+self.addEventListener("install", () => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+// Register notificationclick BEFORE firebase.messaging() so our handler owns the click
+// and Firebase's internal listener cannot swallow it or call unguarded clients.openWindow().
+self.addEventListener("notificationclick", (event) => {
+  event.stopImmediatePropagation();
+  event.notification.close();
+
+  const data = getNotificationData({
+    data: event.notification?.data || {},
+  });
+
+  console.log("[firebase-messaging-sw.js] Notification click:", data);
+
+  const screenType = getNotificationScreenType(data);
+  const relativeUrl = resolveNotificationUrl(data, screenType);
+  const fullUrl = new URL(relativeUrl, self.location.origin).href;
+  const targetPathname = new URL(fullUrl).pathname;
+
+  event.waitUntil(
+    (async () => {
+      const [allTabs, controlledTabs] = await Promise.all([
+        self.clients.matchAll({
+          type: "window",
+          includeUncontrolled: true,
+        }),
+        self.clients.matchAll({
+          type: "window",
+          includeUncontrolled: false,
+        }),
+      ]);
+
+      // Strictly match tabs belonging to SevaServe's exact origin.
+      const projectTabs = allTabs.filter((tab) => {
+        if (!tab?.url) return false;
+        try {
+          return new URL(tab.url).origin === self.location.origin;
+        } catch {
+          return false;
+        }
+      });
+
+      const targetTab = selectTargetTab(
+        projectTabs,
+        screenType,
+        targetPathname
+      );
+
+      if (targetTab) {
+        console.log(
+          "[firebase-messaging-sw.js] Selected SevaServe tab:",
+          targetTab.url
+        );
+        console.log(
+          "[firebase-messaging-sw.js] Sending destination:",
+          fullUrl
+        );
+
+        let focusedTab = targetTab;
+        if (typeof targetTab.focus === "function") {
+          try {
+            focusedTab = (await targetTab.focus()) || targetTab;
+          } catch (error) {
+            console.warn(
+              "[firebase-messaging-sw.js] Tab focus was not permitted:",
+              error
+            );
+          }
+        }
+
+        const isControlledByThisSw = controlledTabs.some(
+          (tab) => tab.id === focusedTab.id || tab.id === targetTab.id
+        );
+
+        const navigationId = `${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2, 8)}`;
+
+        const payload = {
+          type: NAVIGATION_MESSAGE_TYPE,
+          url: fullUrl,
+          screenType,
+          data,
+          navigationId,
+        };
+
+        // Use WindowClient.navigate() ONLY when this Service Worker is verified as the
+        // tab's active controller; otherwise delegate to the page via postMessage/BroadcastChannel.
+        if (isControlledByThisSw && typeof focusedTab.navigate === "function") {
+          try {
+            await focusedTab.navigate(fullUrl);
+            return;
+          } catch (navError) {
+            console.warn(
+              "[firebase-messaging-sw.js] Direct client.navigate failed, falling back to postMessage:",
+              navError
+            );
+          }
+        }
+
+        focusedTab.postMessage(payload);
+
+        // If only one SevaServe tab is open, also send via BroadcastChannel as a fallback
+        // in case a legacy/uncontrolled registration's postMessage is missed.
+        if (projectTabs.length === 1 && typeof BroadcastChannel !== "undefined") {
+          try {
+            const channel = new BroadcastChannel(NAVIGATION_CHANNEL_NAME);
+            channel.postMessage(payload);
+            channel.close();
+          } catch (channelError) {
+            console.warn(
+              "[firebase-messaging-sw.js] BroadcastChannel fallback failed:",
+              channelError
+            );
+          }
+        }
+
+        return;
+      }
+
+      // Open a new tab only when no existing SevaServe tab is available.
+      if (typeof self.clients.openWindow === "function") {
+        try {
+          const openedTab = await self.clients.openWindow(fullUrl);
+          if (!openedTab) {
+            console.warn(
+              "[firebase-messaging-sw.js] openWindow returned null for:",
+              fullUrl
+            );
+          }
+        } catch (error) {
+          console.warn(
+            "[firebase-messaging-sw.js] Browser blocked opening a new window:",
+            error
+          );
+        }
+      }
+    })().catch((error) => {
+      console.error(
+        "[firebase-messaging-sw.js] Notification handling error:",
+        error
+      );
+    })
+  );
+});
+
+firebase.initializeApp({
+  apiKey: "AIzaSyAIm7xSHUBQiAXads7zbhGzx6ahYXeJgkc",
+  authDomain: "sevaserve-llc-6b56c.firebaseapp.com",
+  projectId: "sevaserve-llc-6b56c",
+  storageBucket: "sevaserve-llc-6b56c.firebasestorage.app",
+  messagingSenderId: "598779147689",
+  appId: "1:598779147689:web:82cc79ff148f146a5fc0b8",
+});
+
+const messaging = firebase.messaging();
+
 messaging.onBackgroundMessage((payload) => {
   console.log(
     "[firebase-messaging-sw.js] Background message:",
     JSON.stringify(payload)
   );
 
+  // @firebase/messaging automatically displays notifications when payload.notification exists;
+  // skip calling showNotification again to avoid duplicate notifications.
+  if (payload?.notification) {
+    return;
+  }
+
   const data = getNotificationData(payload);
-  const title =
-    data.title ||
-    payload.notification?.title ||
-    "New Notification";
-
-  const body =
-    data.body ||
-    payload.notification?.body ||
-    "";
-
-  const icon =
-    data.icon ||
-    payload.notification?.icon ||
-    "/images/header/logo.svg";
+  const title = data.title || "New Notification";
+  const body = data.body || "";
+  const icon = data.icon || "/images/header/logo.svg";
+  const tag =
+    data.tag ||
+    payload?.messageId ||
+    data.notification_id ||
+    data.notificationId ||
+    undefined;
 
   return self.registration.showNotification(title, {
     body,
     icon,
     data,
+    ...(tag ? { tag: String(tag) } : {}),
   });
 });
-
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-
-  const data = getNotificationData({
-    data: event.notification.data || {},
-  });
-
-  console.log(
-    "[firebase-messaging-sw.js] Notification click:",
-    JSON.stringify(data)
-  );
-
-  const screenType = getNotificationScreenType(data);
-
-  const targetId = data?.target_id || data?.targetId;
-  const quoteId = data?.quote_id || data?.quoteId;
-  const bookingId = data?.booking_id || data?.bookingId;
-  const quoteRemarkId = quoteId || targetId;
-
-  let url = "/";
-
-  switch (screenType) {
-    case "quote_remarks":
-    case "quote_remark": {
-      const id = quoteRemarkId;
-
-      if (id) {
-        url = `/quotes?status=Requested&quoteId=${encodeURIComponent(String(id))}&openRemarks=1`;
-      }
-
-      break;
-    }
-
- case "quote": {
-    const id = quoteId || targetId;
-
-    if (id) {
-      const normalizedTitle = (data?.title || "")
-        .trim()
-        .toLowerCase()
-        .replace(/\.$/, "");
-
-      if (normalizedTitle === "quote request submitted") {
-        url = `/quotes?status=Requested&quoteId=${id}`;
-      } else if (normalizedTitle === "your quotes are ready") {
-        url = `/quotes?status=Received&quoteId=${id}`;
-      } else {
-        url = `/quotes?status=Received&quoteId=${id}`;
-      }
-    }
-
-    break;
-  }
-
-    case "job_tracking": {
-      const id = bookingId || targetId;
-
-      if (id) {
-        url = `/view-booking-detail?bookingId=${id}`;
-      }
-
-      break;
-    }
-
-    case "payment": {
-      const id = bookingId || targetId;
-
-      if (id) {
-        url = `/my-payment?bookingId=${id}`;
-      }
-
-      break;
-    }
-
-    case "booking": {
-      const id = bookingId || targetId;
-
-      if (id) {
-        url = `/booking?bookingId=${id}`;
-      }
-
-      break;
-    }
-
-    case "referral_earned":
-      url = "/referral";
-      break;
-
-    case "profile":
-      url = "/profile";
-      break;
-
-    case "general":
-      url = "/";
-      break;
-
-    default:
-      console.warn(
-        "[firebase-messaging-sw.js] Unknown screen_type:",
-        screenType
-      );
-  }
-
-  const fullUrl = new URL(url, self.location.origin).href;
-  const isQuoteRemarks = screenType === "quote_remarks" || screenType === "quote_remark";
-
-  event.waitUntil(
-    clients
-      .matchAll({
-        type: "window",
-        includeUncontrolled: true,
-      })
-      .then((windowClients) => {
-        const client = windowClients.find((windowClient) =>
-          windowClient.url?.startsWith(self.location.origin)
-        );
-
-        if (client) {
-          client.focus();
-
-          if (
-            isQuoteRemarks &&
-            quoteRemarkId &&
-            new URL(client.url).pathname === "/quotes"
-          ) {
-            client.postMessage({
-              type: "OPEN_QUOTE_REMARKS",
-              quoteId: String(quoteRemarkId),
-            });
-
-            return;
-          }
-
-          if (url !== "/") {
-            return client.navigate(fullUrl);
-          }
-
-          return;
-        }
-
-        if (clients.openWindow) {
-          return clients.openWindow(fullUrl);
-        }
-      })
-  );
-});
-
-
-
-
-
-
-
-// importScripts(
-//   "https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"
-// );
-
-// importScripts(
-//   "https://www.gstatic.com/firebasejs/11.9.1/firebase-messaging-compat.js"
-// );
-
-// firebase.initializeApp({
-//   apiKey: "AIzaSyAIm7xSHUBQiAXads7zbhGzx6ahYXeJgkc",
-//   authDomain: "sevaserve-llc-6b56c.firebaseapp.com",
-//   projectId: "sevaserve-llc-6b56c",
-//   storageBucket: "sevaserve-llc-6b56c.firebasestorage.app",
-//   messagingSenderId: "598779147689",
-//   appId: "1:598779147689:web:82cc79ff148f146a5fc0b8",
-// });
-
-// const messaging = firebase.messaging();
-
-// messaging.onBackgroundMessage((payload) => {
-//   console.log(
-//     "[firebase-messaging-sw.js] Received background message ",
-//     JSON.stringify(payload)
-//   );
-
-//   const title =
-//     payload.data?.title || payload.notification?.title || "New Notification";
-//   const body = payload.data?.body || payload.notification?.body || "";
-//   const icon =
-//     payload.data?.icon ||
-//     payload.notification?.icon ||
-//     "/images/header/logo.svg";
-
-//   console.log(body, "body");
-
-//   try {
-//     const notificationPromise = self.registration.showNotification(title, {
-//       body: body,
-//       icon: icon,
-//       data: payload.data, // pass data to the click handler
-//     });
-//     return notificationPromise;
-//   } catch (err) {
-//     console.error(
-//       "[firebase-messaging-sw.js] Failed to show notification:",
-//       err
-//     );
-//     // Fallback without icon just in case
-//     return self.registration.showNotification(title, {
-//       body: body,
-//       data: payload.data,
-//     });
-//   }
-// });
-
-// // Optional: Handle notification clicks (e.g. to open a specific screen)
-// self.addEventListener("notificationclick", (event) => {
-//   console.log(
-//     "[firebase-messaging-sw.js] Notification click received.",
-//     event.notification
-//   );
-//   event.notification.close();
-
-//   const data = event.notification.data || {};
-//   console.log(
-//     "[firebase-messaging-sw.js] Background Notification Click Payload Data:",
-//     JSON.stringify(data)
-//   );
-//   const screenType = data.screen_type ? data.screen_type.toLowerCase() : null;
-//   const targetId = data.target_id;
-
-//   // Default URL is the homepage so it ALWAYS opens/focuses the app
-//   let url = "/";
-//   if (screenType && targetId) {
-//     switch (screenType) {
-//       case "quote":
-//         url = "/quotes?quoteId=" + targetId;
-//         break;
-//       case "booking":
-//         url = "/booking";
-//         break;
-//       case "job_tracking":
-//         url = "/view-booking-detail?bookingId=" + targetId;
-//         break;
-//       case "payment":
-//         url = "/my-payment";
-//         break;
-//     }
-//   }
-
-//   // Always fully qualify the URL
-//   const fullUrl = new URL(url, self.location.origin).href;
-//   console.log("[firebase-messaging-sw.js] Navigating to:", fullUrl);
-
-//   event.waitUntil(
-//     clients
-//       .matchAll({ type: "window", includeUncontrolled: true })
-//       .then((windowClients) => {
-//         // Find an open tab
-//         for (let i = 0; i < windowClients.length; i++) {
-//           let client = windowClients[i];
-//           if (
-//             client.url &&
-//             client.url.startsWith(self.location.origin) &&
-//             "focus" in client
-//           ) {
-//             client.focus();
-//             // Navigate to the target screen (or just stay where they are if url is just "/")
-//             if (url !== "/") {
-//               return client.navigate(fullUrl);
-//             }
-//             return;
-//           }
-//         }
-//         // If no open tab, open a new window
-//         if (clients.openWindow) {
-//           return clients.openWindow(fullUrl);
-//         }
-//       })
-//   );
-// });

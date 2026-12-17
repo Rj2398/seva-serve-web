@@ -101,16 +101,16 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
     ...offerList,
     ...(hasCouponOffer && !couponOfferIsListed
       ? [
-          {
-            title: "Applied",
-            code: couponOffer.coupon_code,
-            description:
-              couponOffer.description ||
-              (couponOffer.discount_percentage
-                ? `Get ${couponOffer.discount_percentage}% OFF on Checkout`
-                : ""),
-          },
-        ]
+        {
+          title: "Applied",
+          code: couponOffer.coupon_code,
+          description:
+            couponOffer.description ||
+            (couponOffer.discount_percentage
+              ? `Get ${couponOffer.discount_percentage}% OFF on Checkout`
+              : ""),
+        },
+      ]
       : []),
   ];
   const hasActiveSubscription =
@@ -420,7 +420,7 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                     </div>
                   </div>
                   <div className="cost-details-wrp">
-                    <h4>Booking Cost Details (ID: {bookingId})</h4>
+                    <h4>Booking Cost Details </h4>
                     {showOffers && (
                       <div
                         style={{
@@ -463,21 +463,21 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                                     (offer?.title?.toLowerCase() === "subscribed"
                                       ? checkoutData?.subscription?.billing_type
                                       : "")) && (
-                                    <span
-                                      style={{
-                                        marginLeft: "6px",
-                                        padding: "2px 7px",
-                                        borderRadius: "16px",
-                                        backgroundColor:
-                                          "rgba(255,255,255,0.2)",
-                                        fontSize: "10px",
-                                        whiteSpace: "nowrap",
-                                      }}
-                                    >
-                                      {offer?.code ||
-                                        checkoutData?.subscription?.billing_type}
-                                    </span>
-                                  )}
+                                      <span
+                                        style={{
+                                          marginLeft: "6px",
+                                          padding: "2px 7px",
+                                          borderRadius: "16px",
+                                          backgroundColor:
+                                            "rgba(255,255,255,0.2)",
+                                          fontSize: "10px",
+                                          whiteSpace: "nowrap",
+                                        }}
+                                      >
+                                        {offer?.code ||
+                                          checkoutData?.subscription?.billing_type}
+                                      </span>
+                                    )}
                                 </span>
                                 <span style={{ textAlign: "right" }}>
                                   {offer?.description}
@@ -528,7 +528,7 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                     )}
                     <div className="cost-details-in">
 
-                       <p>
+                      <p>
                         Total Booking Cost{" "}
                         <span>
                           ${totalCost.toFixed(2)}
@@ -559,7 +559,7 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                         </span>
                       </p> */}
 
-                        <p
+                      <p
                         className="pay-now-highlight"
                         style={{ marginTop: "10px" }}
                       >
@@ -611,9 +611,9 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                   </div>
                   <div className="select-pay-met">
                     <h4>Select Payment Method</h4>
-                    <ul style={{ display: "flex", flexDirection: "column", gap: "15px", alignItems: "flex-start", justifyContent: "flex-start", width: "100%", textAlign: "left" }}>
-                      
-                       <li style={{ width: "100%", justifyContent: "flex-start", alignItems: "center", display: "flex" }}>
+                    <ul style={{ display: "flex", flexDirection: "row",  alignItems: "flex-start",  width: "100%", textAlign: "left" }}>
+
+                      <li style={{ width: "auto", justifyContent: "flex-start", alignItems: "center", display: "flex" }}>
                         <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", width: "100%", justifyContent: "flex-start" }}>
                           <input
                             type="radio"
@@ -623,12 +623,12 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                             checked={paymentMethod === "4"}
                             onChange={(e) => setPaymentMethod(e.target.value)}
                           />{" "}
-                            Pay by card(Debit/Credit)
+                          Pay by card(Debit/Credit)
                         </label>
                       </li>
-                      
-                      
-                      <li style={{ width: "100%", justifyContent: "flex-start", alignItems: "center", display: "flex" }}>
+
+
+                      <li style={{ width: "auto", justifyContent: "flex-start", alignItems: "center", display: "flex" }}>
                         <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", width: "100%", justifyContent: "flex-start" }}>
                           <input
                             type="radio"
@@ -641,7 +641,7 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                           PayPal
                         </label>
                       </li>
-                      <li style={{ width: "100%", justifyContent: "flex-start", alignItems: "center", display: "flex" }}>
+                      <li style={{ width: "auto", justifyContent: "flex-start", alignItems: "center", display: "flex" }}>
                         <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", width: "100%", justifyContent: "flex-start" }}>
                           <input
                             type="radio"
@@ -653,39 +653,39 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                           Venmo
                         </label>
                       </li>
-                      <li style={{ width: "100%", flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-start", display: "flex" }}>
+                      <li style={{ width: "auto", flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-start", display: "flex" }}>
                         <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", width: "100%", justifyContent: "flex-start" }}>
-                            <input
-                              type="radio"
-                              value="2"
-                              name="payment-method"
-                              checked={paymentMethod === "2"}
-                              onChange={(e) => setPaymentMethod(e.target.value)}
-                            />{" "}
-                            Zelle
-                          </label>
-                          {paymentMethod === "2" && (
-                            <div style={{ marginTop: "12px", width: "100%", paddingLeft: "25px" }}>
-                              {checkoutData?.zelle_phone && (
-                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px", fontSize: "14px", fontWeight: "400" }}>
-                                  <span>Send amount to: <b>{checkoutData.zelle_phone}</b></span>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      navigator.clipboard.writeText(checkoutData.zelle_phone);
-                                      toast.success("Phone number copied!");
-                                    }}
-                                    style={{ background: "none", border: "none", cursor: "pointer", padding: "2px 6px", color: "#363636" }}
-                                    title="Copy phone number"
-                                  >
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                    </svg>
-                                  </button>
-                                </div>
-                              )}
-                              {/* {checkoutData?.zelle_email && (
+                          <input
+                            type="radio"
+                            value="2"
+                            name="payment-method"
+                            checked={paymentMethod === "2"}
+                            onChange={(e) => setPaymentMethod(e.target.value)}
+                          />{" "}
+                          Zelle
+                        </label>
+                        {paymentMethod === "2" && (
+                          <div style={{ marginTop: "12px", width: "100%", paddingLeft: "25px" }}>
+                            {checkoutData?.zelle_phone && (
+                              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px", fontSize: "14px", fontWeight: "400" }}>
+                                <span>Send amount to: <b>{checkoutData.zelle_phone}</b></span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(checkoutData.zelle_phone);
+                                    toast.success("Phone number copied!");
+                                  }}
+                                  style={{ background: "none", border: "none", cursor: "pointer", padding: "2px 6px", color: "#363636" }}
+                                  title="Copy phone number"
+                                >
+                                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                  </svg>
+                                </button>
+                              </div>
+                            )}
+                            {/* {checkoutData?.zelle_email && (
                                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px", fontSize: "14px", fontWeight: "400" }}>
                                   <span>Send amount to: <b>{checkoutData.zelle_email}</b></span>
                                   <button
@@ -704,8 +704,8 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                                   </button>
                                 </div>
                               )} */}
-                            </div>
-                          )}
+                          </div>
+                        )}
                       </li>
                     </ul>
                   </div>
@@ -752,30 +752,30 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                     >
                       Confirm Payment
                     </Link>
-                  ) :  paymentMethod === "4" ? (
-                   
+                  ) : paymentMethod === "4" ? (
+
                     <Link
-                          href={{
-                            pathname: checkoutData?.hasCard
-                              ? "/payment-method"
-                              : "/add-new-card",
-                            query: {
-                              booking_id: bookingId || bookingData?.bookingId,
-                              initialpayment: selectedInitialPayment,
-                              remaingPayment: remainingPayment,
-                              paymenttype: paymenttype,
-                              quoteId:
-                                checkoutData?.quote_id || bookingData?.quoteId || "",
-                            },
-                          }}
-                          className="primary-cta"
-                          style={{
-                            cursor: "pointer",
-                          }}
-                        >
-                          Pay Now
-                        </Link>
-                  ): null}
+                      href={{
+                        pathname: checkoutData?.hasCard
+                          ? "/payment-method"
+                          : "/add-new-card",
+                        query: {
+                          booking_id: bookingId || bookingData?.bookingId,
+                          initialpayment: selectedInitialPayment,
+                          remaingPayment: remainingPayment,
+                          paymenttype: paymenttype,
+                          quoteId:
+                            checkoutData?.quote_id || bookingData?.quoteId || "",
+                        },
+                      }}
+                      className="primary-cta"
+                      style={{
+                        cursor: "pointer",
+                      }}
+                    >
+                      Pay Now
+                    </Link>
+                  ) : null}
                 </div>
               </div>
             </div>

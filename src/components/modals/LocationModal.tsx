@@ -106,7 +106,7 @@ const LocationModal = () => {
             window.dispatchEvent(new Event("loginStatusChanged"));
           };
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     return () => {
@@ -255,7 +255,7 @@ const LocationModal = () => {
   //           setCurrentLocationText(`Detected: ${area}`);
   //           setSearchTerm(fullAddr);
 
-       
+
   //           if (typeof window !== "undefined") {
   //             localStorage.setItem("homeUserData", fullAddr);
   //             window.dispatchEvent(new Event("loginStatusChanged"));
@@ -263,7 +263,7 @@ const LocationModal = () => {
 
   //           toast.success("Location set as default!");
 
-    
+
   //           const currentModal = document.getElementById("your-location-popup");
   //           if (currentModal) {
   //             const bootstrapModal = (
@@ -280,7 +280,7 @@ const LocationModal = () => {
   //           )})`
   //         );
 
-          
+
   //         if (typeof window !== "undefined") {
   //           localStorage.setItem(
   //             "homeUserData",
@@ -307,137 +307,137 @@ const LocationModal = () => {
   // };
 
   // --- Logic: Reverse Geocoding & Fetch ---
- 
-const handleGetCurrentLocation = () => {
-  if (!navigator.geolocation) {
-    setCurrentLocationText(
-      "Geolocation is not supported by your browser"
-    );
-    return;
-  }
 
-  setLoading(true);
-  setCurrentLocationText("Fetching location...");
+  const handleGetCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setCurrentLocationText(
+        "Geolocation is not supported by your browser"
+      );
+      return;
+    }
 
-  navigator.geolocation.getCurrentPosition(
-    async (position) => {
-      const { latitude, longitude } = position.coords;
+    setLoading(true);
+    setCurrentLocationText("Fetching location...");
 
-      console.log("Actual Lat/Lng:", latitude, longitude);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
 
-      // 1. Immediately mark location enabled so the section disappears instantly without needing refresh
-      localStorage.setItem("autoLocation", "true");
-      setIsAutoEnabled(true);
-      window.dispatchEvent(new Event("loginStatusChanged"));
+        console.log("Actual Lat/Lng:", latitude, longitude);
 
-      try {
-        let fullAddr = "";
-
-        // Try Google Maps Geocoder first (Client JS SDK - no CORS issue)
-        const google = (window as any).google;
-        if (google?.maps?.Geocoder) {
-          const geocoder = new google.maps.Geocoder();
-          fullAddr = await new Promise<string>((resolve) => {
-            geocoder.geocode(
-              { location: { lat: latitude, lng: longitude } },
-              (results: any, status: any) => {
-                if (status === "OK" && results?.[0]?.formatted_address) {
-                  resolve(results[0].formatted_address);
-                } else {
-                  resolve("");
-                }
-              }
-            );
-          });
-        }
-
-        // Fallback: OpenStreetMap Nominatim (supports CORS in browser)
-        if (!fullAddr) {
-          try {
-            const res = await fetch(
-              `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
-            );
-            const data = await res.json();
-            if (data?.display_name) {
-              fullAddr = data.display_name;
-            }
-          } catch (nominatimErr) {
-            console.warn("Nominatim fallback error:", nominatimErr);
-          }
-        }
-
-        // Final fallback to formatted coordinates if geocoding service is unavailable
-        if (!fullAddr) {
-          fullAddr = `Lat: ${latitude.toFixed(4)}, Lng: ${longitude.toFixed(4)}`;
-        }
-
-        // Save user's current location in localStorage
-        localStorage.setItem("homeUserData", fullAddr);
-
-        // Notify header & other listeners
+        // 1. Immediately mark location enabled so the section disappears instantly without needing refresh
+        localStorage.setItem("autoLocation", "true");
+        setIsAutoEnabled(true);
         window.dispatchEvent(new Event("loginStatusChanged"));
 
-        toast.success("Location enabled successfully!");
+        try {
+          let fullAddr = "";
 
-        // Reset prompt text
-        setCurrentLocationText(
-          "Enable your current location for better services"
-        );
+          // Try Google Maps Geocoder first (Client JS SDK - no CORS issue)
+          const google = (window as any).google;
+          if (google?.maps?.Geocoder) {
+            const geocoder = new google.maps.Geocoder();
+            fullAddr = await new Promise<string>((resolve) => {
+              geocoder.geocode(
+                { location: { lat: latitude, lng: longitude } },
+                (results: any, status: any) => {
+                  if (status === "OK" && results?.[0]?.formatted_address) {
+                    resolve(results[0].formatted_address);
+                  } else {
+                    resolve("");
+                  }
+                }
+              );
+            });
+          }
 
-        // Close location modal
-        const currentModal = document.getElementById(
-          "your-location-popup"
-        );
+          // Fallback: OpenStreetMap Nominatim (supports CORS in browser)
+          if (!fullAddr) {
+            try {
+              const res = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
+              );
+              const data = await res.json();
+              if (data?.display_name) {
+                fullAddr = data.display_name;
+              }
+            } catch (nominatimErr) {
+              console.warn("Nominatim fallback error:", nominatimErr);
+            }
+          }
 
-        if (currentModal) {
-          const bootstrap = (window as any).bootstrap;
-          const bootstrapModal =
-            bootstrap?.Modal.getInstance(currentModal) ||
-            bootstrap?.Modal.getOrCreateInstance?.(currentModal);
+          // Final fallback to formatted coordinates if geocoding service is unavailable
+          if (!fullAddr) {
+            fullAddr = `Lat: ${latitude.toFixed(4)}, Lng: ${longitude.toFixed(4)}`;
+          }
 
-          bootstrapModal?.hide();
+          // Save user's current location in localStorage
+          localStorage.setItem("homeUserData", fullAddr);
+
+          // Notify header & other listeners
+          window.dispatchEvent(new Event("loginStatusChanged"));
+
+          toast.success("Location enabled successfully!");
+
+          // Reset prompt text
+          setCurrentLocationText(
+            "Enable your current location for better services"
+          );
+
+          // Close location modal
+          const currentModal = document.getElementById(
+            "your-location-popup"
+          );
+
+          if (currentModal) {
+            const bootstrap = (window as any).bootstrap;
+            const bootstrapModal =
+              bootstrap?.Modal.getInstance(currentModal) ||
+              bootstrap?.Modal.getOrCreateInstance?.(currentModal);
+
+            bootstrapModal?.hide();
+          }
+        } catch (error) {
+          console.error("Error setting location address:", error);
+        } finally {
+          setLoading(false);
         }
-      } catch (error) {
-        console.error("Error setting location address:", error);
-      } finally {
+      },
+
+      (error) => {
         setLoading(false);
+        console.error("Location permission error:", error);
+
+        if (error.code === error.PERMISSION_DENIED) {
+          setIsAutoEnabled(false);
+          localStorage.setItem("autoLocation", "false");
+          setCurrentLocationText(
+            "Location permission denied. Please allow location access."
+          );
+
+          toast.error(
+            "Location permission denied. Please allow it from browser settings."
+          );
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          setCurrentLocationText(
+            "Location is currently unavailable."
+          );
+        } else if (error.code === error.TIMEOUT) {
+          setCurrentLocationText(
+            "Location request timed out. Please try again."
+          );
+        }
+      },
+
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
       }
-    },
+    );
+  };
 
-    (error) => {
-      setLoading(false);
-      console.error("Location permission error:", error);
 
-      if (error.code === error.PERMISSION_DENIED) {
-        setIsAutoEnabled(false);
-        localStorage.setItem("autoLocation", "false");
-        setCurrentLocationText(
-          "Location permission denied. Please allow location access."
-        );
-
-        toast.error(
-          "Location permission denied. Please allow it from browser settings."
-        );
-      } else if (error.code === error.POSITION_UNAVAILABLE) {
-        setCurrentLocationText(
-          "Location is currently unavailable."
-        );
-      } else if (error.code === error.TIMEOUT) {
-        setCurrentLocationText(
-          "Location request timed out. Please try again."
-        );
-      }
-    },
-
-    {
-      enableHighAccuracy: true,
-      timeout: 10000,
-      maximumAge: 0,
-    }
-  );
-};
- 
- 
   const fetchAddress = async () => {
     if (!navigator.geolocation) return;
 
@@ -573,123 +573,123 @@ const handleGetCurrentLocation = () => {
                         <h5>Your Saved Addresses</h5>
                         {filteredSavedAddresses.length > 0 ? (
                           filteredSavedAddresses.map((item: any, idx: number) => {
-  const displayType =
-    item.type || item.label || "Home";
+                            const displayType =
+                              item.type || item.label || "Home";
 
-  const displayFlat =
-    item.flat || item.flat_house_building || "";
+                            const displayFlat =
+                              item.flat || item.flat_house_building || "";
 
-  const displayFloor =
-    item.floor || "";
+                            const displayFloor =
+                              item.floor || "";
 
-  const displayArea =
-    item.area || item.area_sector_locality || "";
+                            const displayArea =
+                              item.area || item.area_sector_locality || "";
 
-  const displayLandmark =
-    item.landmark || item.nearby_landmark || "";
+                            const displayLandmark =
+                              item.landmark || item.nearby_landmark || "";
 
-  const displayState =
-    item.state_name || "";
+                            const displayState =
+                              item.state_name || "";
 
-  const displayZip =
-    item.zip || "";
+                            const displayZip =
+                              item.zip || "";
 
-  const displayIcon =
-    displayType?.toLowerCase() === "home" ? (
-      <img
-        src="/images/saved-addresses/1.svg"
-        alt="Home"
-        width={24}
-        height={24}
-      />
-    ) : displayType?.toLowerCase() === "office" ? (
-      <img
-        src="/images/saved-addresses/2.svg"
-        alt="Office"
-        width={24}
-        height={24}
-      />
-    ) : (
-      <MdOutlineShareLocation size={24} />
-    );
+                            const displayIcon =
+                              displayType?.toLowerCase() === "home" ? (
+                                <img
+                                  src="/images/saved-addresses/1.svg"
+                                  alt="Home"
+                                  width={24}
+                                  height={24}
+                                />
+                              ) : displayType?.toLowerCase() === "office" ? (
+                                <img
+                                  src="/images/saved-addresses/2.svg"
+                                  alt="Office"
+                                  width={24}
+                                  height={24}
+                                />
+                              ) : (
+                                <MdOutlineShareLocation size={24} />
+                              );
 
-  const formattedAddress = [
-    displayFlat,
-    displayFloor,
-    displayArea,
-    displayLandmark,
-    displayState,
-    displayZip,
-  ]
-    .filter(Boolean)
-    .join(", ");
+                            const formattedAddress = [
+                              displayFlat,
+                              displayFloor,
+                              displayArea,
+                              displayLandmark,
+                              displayState,
+                              displayZip,
+                            ]
+                              .filter(Boolean)
+                              .join(", ");
 
-  return (
-    <React.Fragment key={item.id || idx}>
-      <input
-        type="radio"
-        id={`address-${item.id || idx}`}
-        value={item.id}
-        name="saved-addresses"
-        hidden
-        defaultChecked={
-          item.is_default || idx === 0
-        }
-      />
+                            return (
+                              <React.Fragment key={item.id || idx}>
+                                <input
+                                  type="radio"
+                                  id={`address-${item.id || idx}`}
+                                  value={item.id}
+                                  name="saved-addresses"
+                                  hidden
+                                  defaultChecked={
+                                    item.is_default || idx === 0
+                                  }
+                                />
 
-      <label
-        htmlFor={`address-${item.id || idx}`}
-        className="saved-addresses-in"
-      >
-        <div className="saved-addresses-icon">
-          {displayIcon}
-        </div>
+                                <label
+                                  htmlFor={`address-${item.id || idx}`}
+                                  className="saved-addresses-in"
+                                >
+                                  <div className="saved-addresses-icon">
+                                    {displayIcon}
+                                  </div>
 
-        <div className="saved-addresses-data">
-          <h4>{displayType}</h4>
-          <p>{formattedAddress}</p>
-        </div>
+                                  <div className="saved-addresses-data">
+                                    <h4>{displayType?.charAt(0).toUpperCase() + displayType?.slice(1)}</h4>
+                                    <p>{formattedAddress}</p>
+                                  </div>
 
-        <div className="last">
-          {!item.is_default ? (
-            <a
-              type="button"
-              className="primary-cta"
-              style={{
-                fontSize: "12px",
-                padding: "3px 15px",
-              }}
-              onClick={() =>
-                handleSelectDefault(
-                  item,
-                  formattedAddress
-                )
-              }
-            >
-              <i></i> Set as default
-            </a>
-          ) : (
-            <a
-              type="button"
-              style={{
-                background: "#363636",
-                border: "1px solid #363636",
-                color: "#fff",
-                cursor: "not-allowed",
-                borderRadius: "20px",
-                width: "fit-content",
-                padding: "3px 15px",
-                fontSize: "12px",
-              }}
-            >
-              <i></i> Default
-            </a>
-          )}
-        </div>
-      </label>
-    </React.Fragment>
-  );
-})
+                                  <div className="last">
+                                    {!item.is_default ? (
+                                      <a
+                                        type="button"
+                                        className="primary-cta"
+                                        style={{
+                                          fontSize: "12px",
+                                          padding: "3px 15px",
+                                        }}
+                                        onClick={() =>
+                                          handleSelectDefault(
+                                            item,
+                                            formattedAddress
+                                          )
+                                        }
+                                      >
+                                        <i></i> Set as default
+                                      </a>
+                                    ) : (
+                                      <a
+                                        type="button"
+                                        style={{
+                                          background: "#363636",
+                                          border: "1px solid #363636",
+                                          color: "#fff",
+                                          cursor: "not-allowed",
+                                          borderRadius: "20px",
+                                          width: "fit-content",
+                                          padding: "3px 15px",
+                                          fontSize: "12px",
+                                        }}
+                                      >
+                                        <i></i> Default
+                                      </a>
+                                    )}
+                                  </div>
+                                </label>
+                              </React.Fragment>
+                            );
+                          })
                         ) : (
                           <p style={{ color: "#888", fontSize: "14px", marginTop: "12px", paddingLeft: "5px" }}>
                             No saved addresses match "{searchTerm}"
@@ -725,7 +725,7 @@ const handleGetCurrentLocation = () => {
             });
           }
         }}
-        onClose={() => {}}
+        onClose={() => { }}
       />
     </>
   );

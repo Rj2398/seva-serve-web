@@ -185,20 +185,20 @@ const Payment = () => {
                                                                     <div className="left-payments-body">
                                                                         <div className="plumbing-icon">
                                                                             {/* <img src={item?.booking_image || <MdSubscriptions/>} alt={title} /> */}
-                                                                            
 
-                                                                                <div
-                                                                                    className="booking-image"
-                                                                                    style={isSubscription ? {
-                                                                                        width: '122px',
-                                                                                        height: '100px',
-                                                                                        display: 'flex',
-                                                                                        alignItems: 'center',
-                                                                                        justifyContent: 'center',
-                                                                                        borderRadius: '12px',
-                                                                                        background: 'linear-gradient(to bottom right, #991318, #D32F2F)',
-                                                                                    } : undefined}
-                                                                                >
+
+                                                                            <div
+                                                                                className="booking-image"
+                                                                                style={isSubscription ? {
+                                                                                    width: '122px',
+                                                                                    height: '100px',
+                                                                                    display: 'flex',
+                                                                                    alignItems: 'center',
+                                                                                    justifyContent: 'center',
+                                                                                    borderRadius: '12px',
+                                                                                    background: 'linear-gradient(to bottom right, #991318, #D32F2F)',
+                                                                                } : undefined}
+                                                                            >
                                                                                 {isSubscription ? (
                                                                                     <img
                                                                                         src="/images/inner-page/subscription-crown.svg"
@@ -208,9 +208,10 @@ const Payment = () => {
                                                                                 ) : item?.booking_image ? (
                                                                                     <img src={item.booking_image} alt={title} />
                                                                                 ) : (
-                                                                                    <MdSubscriptions size={122} />
+                                                                                    <img src="/images/header/logo.svg" alt="Logo" />
+                                                                                    // <img src={item.booking_image} alt={title} />
                                                                                 )}
-                                                                                </div>
+                                                                            </div>
 
 
 

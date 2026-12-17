@@ -1320,7 +1320,7 @@ export default function ServiceViewDetail({
                     {activeIssues &&
                       activeIssues.length > 0 && (
                         <>
-                          <Link
+                        {/* { quote_update !== "1" || is_quote_edit !== "1"  &&<Link
                             href=""
                             onClick={(e) => {
                               if (!isAdding) handleServiceCart("addtocart", e);
@@ -1331,12 +1331,32 @@ export default function ServiceViewDetail({
                               pointerEvents: isAdding ? "none" : "auto",
                             }}
                           >
-                            {isAdding
+                            {isAdding 
                               ? "Adding..."
                               : cartCount > 0
                                 ? `Add to Cart (${cartCount})`
                                 : "Add to Cart"}
-                          </Link>
+                          </Link>} */}
+
+                          {quote_update !== "1" && is_quote_edit !== "1" && (
+                            <Link
+                              href=""
+                              onClick={(e) => {
+                                if (!isAdding) handleServiceCart("addtocart", e);
+                              }}
+                              className="primary-cta"
+                              style={{
+                                opacity: isAdding ? 0.7 : 1,
+                                pointerEvents: isAdding ? "none" : "auto",
+                              }}
+                            >
+                              {isAdding
+                                ? "Adding..."
+                                : cartCount > 0
+                                  ? `Add to Cart (${cartCount})`
+                                  : "Add to Cart"}
+                            </Link>
+                          )}
                           <Link
                             href=""
                             onClick={(e) => {
@@ -1358,9 +1378,9 @@ export default function ServiceViewDetail({
                             {isAdding
                               ? "Processing..."
                               : is_quote_edit == "1"
-                                ? "Update Quote"
+                                ? "Update"
                                 : quote_update == "1"
-                                  ? "Save Changes"
+                                  ? "Update"
                                   : "Checkout"}
                           </Link>
                         </>

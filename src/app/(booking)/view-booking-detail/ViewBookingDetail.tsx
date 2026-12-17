@@ -228,7 +228,7 @@ const ViewBookingDetail = ({ bookingtrackingData }: BookingUpdateProps) => {
 
                                 <div className="contract-left-text">
                                   <h3>Your Technician is running late</h3>
-                                  <p>They've requested to push your booking by <span className="hours">{bookingData?.lateAlert?.delayDuration}</span>.</p>
+                                  <p>They've requested to push your booking by <span className="hours">{(bookingData?.lateAlert?.delayDuration / 60).toFixed(2)} Hours</span>.</p>
                                 </div>
                               </div>
 
@@ -237,123 +237,135 @@ const ViewBookingDetail = ({ bookingtrackingData }: BookingUpdateProps) => {
                               </Link>
 
                             </div>)}
-{bookingData?.serviceStatus && (
-  <div className="service-status-wrp">
-    <h4>Service Status</h4>
+                          {bookingData?.serviceStatus && (
+                            <div className="service-status-wrp">
+                              <h4>Service Status</h4>
 
-    <div className="service-status-inner">
-      {(() => {
-        const steps = bookingData?.serviceStatus?.steps || [];
+                              <div className="service-status-inner">
+                                {(() => {
+                                  const steps = bookingData?.serviceStatus?.steps || [];
 
-        const isFinalStepReached = steps.some(
-          (step: any) =>
-            step?.stepKey === "completed" &&
-            ["active", "completed"].includes(
-              String(step?.state).toLowerCase()
-            )
-        );
+                                  const isFinalStepReached = steps.some(
+                                    (step: any) =>
+                                      step?.stepKey === "completed" &&
+                                      ["active", "completed"].includes(
+                                        String(step?.state).toLowerCase()
+                                      )
+                                  );
 
-        const activeIndex = steps.findIndex(
-          (step: any) =>
-            String(step?.state).toLowerCase() === "active"
-        );
+                                  const activeIndex = steps.findIndex(
+                                    (step: any) =>
+                                      String(step?.state).toLowerCase() === "active"
+                                  );
 
-        const nextPendingIndex = steps.findIndex(
-          (step: any, index: number) =>
-            index > 0 &&
-            String(step?.state).toLowerCase() !== "completed" &&
-            String(steps[index - 1]?.state).toLowerCase() === "completed"
-        );
+                                  const nextPendingIndex = steps.findIndex(
+                                    (step: any, index: number) =>
+                                      index > 0 &&
+                                      String(step?.state).toLowerCase() !== "completed" &&
+                                      String(steps[index - 1]?.state).toLowerCase() === "completed"
+                                  );
 
-        const currentIndex =
-          activeIndex !== -1 ? activeIndex : nextPendingIndex;
+                                  const currentIndex =
+                                    activeIndex !== -1 ? activeIndex : nextPendingIndex;
 
-        return steps.map((step: any, index: number) => {
-          const state = String(step?.state || "").toLowerCase();
+                                  return steps.map((step: any, index: number) => {
+                                    const state = String(step?.state || "").toLowerCase();
 
-          const isCompleted =
-            isFinalStepReached ||
-            state === "completed" ||
-            (currentIndex !== -1 && index < currentIndex);
+                                    const isCompleted =
+                                      isFinalStepReached ||
+                                      state === "completed" ||
+                                      (currentIndex !== -1 && index < currentIndex);
 
-          const isCurrent =
-            !isFinalStepReached &&
-            index === currentIndex &&
-            !isCompleted;
+                                    const isCurrent =
+                                      !isFinalStepReached &&
+                                      index === currentIndex &&
+                                      !isCompleted;
 
-    const showChecked =
-  isCompleted ||
-  (isCurrent && (index === 0 || index === steps.length - 1));
+                                    const showChecked =
+                                      isCompleted ||
+                                      (isCurrent && (index === 0 || index === steps.length - 1));
 
-          const getStepImage = (stepKey: string) => {
-            switch (stepKey) {
-              case "on_the_way":
-                return "images/service-status/on-way.svg";
+                                    const getStepImage = (stepKey: string) => {
+                                      switch (stepKey) {
+                                        case "on_the_way":
+                                          return "images/service-status/on-way.svg";
 
-              case "work_in_progress":
-                return "images/service-status/start-job.svg";
+                                        case "work_in_progress":
+                                          return "images/service-status/start-job.svg";
 
-              case "completed":
-                return "images/service-status/completed.svg";
+                                        case "completed":
+                                          return "images/service-status/completed.svg";
 
-              default:
-                return "images/service-status/not-started.svg";
-            }
-          };
+                                        default:
+                                          return "images/service-status/not-started.svg";
+                                      }
+                                    };
 
-          const mainImg = getStepImage(step?.stepKey);
+                                    const mainImg = getStepImage(step?.stepKey);
 
-          return (
-            <React.Fragment
-              key={step?.stepNumber ?? step?.stepKey ?? index}
-            >
-         <div
-  className={`service-status-item step-${step?.stepNumber} ${
-    showChecked ? "check" : ""
-  } ${isCurrent ? "current-step" : ""}`}
->
-  {showChecked ? (
-  <img
-    src="images/service-status/check.svg"
-    className="check-image"
-    alt="Completed"
-  />
-) : isCurrent && step?.stepKey === "work_in_progress" ? (
-  <img
-    src="images/service-status/work-in-progress.svg"
-    alt="Work In Progress"
-  />
-) : isCurrent ? (
-  <span className="active-icon-bg">
-    <img src={mainImg} alt="" />
-  </span>
-) : (
-  <img src={mainImg} alt="" />
-)}
+                                    return (
+                                      <React.Fragment
+                                        key={step?.stepNumber ?? step?.stepKey ?? index}
+                                      >
+                                        <div
+                                          className={`service-status-item step-${step?.stepNumber} ${showChecked ? "check" : ""
+                                            } ${isCurrent ? "current-step" : ""}`}
+                                        >
+                                          {showChecked ? (
+                                            <img
+                                              src="images/service-status/check.svg"
+                                              className="check-image"
+                                              alt="Completed"
+                                            />
+                                          ) : isCurrent && step?.stepKey === "work_in_progress" ? (
+                                            <img
+                                              src="images/service-status/work-in-progress.svg"
+                                              alt="Work In Progress"
+                                            />
+                                          ) : isCurrent ? (
+                                            <span className="active-icon-bg" style={{
+                                              backgroundColor: "#FFA500",
+                                              borderRadius: "50%",
+                                              width: "40px",
+                                              height: "40px",
+                                              display: "flex",
+                                              alignItems: "center",
+                                              justifyContent: "center",
+                                            }}>
+                                              <img src={mainImg} alt="" style={{
+                                                backgroundColor: "azure",
+                                                borderRadius: "50%",
+                                                width: "25px",
+                                                height: "4px",
+                                                objectFit: "cover"
+                                              }} />
+                                            </span>
+                                          ) : (
+                                            <img src={mainImg} alt="" />
+                                          )}
 
-  <h5>STEP {step?.stepNumber}</h5>
+                                          <h5>STEP {step?.stepNumber}</h5>
 
-  <p>
-    {step?.label === "Provider Not Assigned"
-      ? "Technician Not Assigned"
-      : step?.label}
-  </p>
-</div>
+                                          <p>
+                                            {step?.label === "Provider Not Assigned"
+                                              ? "Technician Not Assigned"
+                                              : step?.label}
+                                          </p>
+                                        </div>
 
-              {index < steps.length - 1 && (
-                <div
-                  className={`progress-line ${
-                    isCompleted ? "step-fill" : ""
-                  }`}
-                />
-              )}
-            </React.Fragment>
-          );
-        });
-      })()}
-    </div>
-  </div>
-)}
+                                        {index < steps.length - 1 && (
+                                          <div
+                                            className={`progress-line ${isCompleted ? "step-fill" : ""
+                                              }`}
+                                          />
+                                        )}
+                                      </React.Fragment>
+                                    );
+                                  });
+                                })()}
+                              </div>
+                            </div>
+                          )}
                           <div className="plumbing-wrp-book">
                             <div
                               className="boking-right-img"
@@ -577,7 +589,7 @@ const ViewBookingDetail = ({ bookingtrackingData }: BookingUpdateProps) => {
                                           : ""
                                         }`}
                                     >
-                                      {service?.status === "request" ? "Pending from admin" : service?.status === "approve" ? "Accepted" : "Rejected"}
+                                      {service?.status === "request" ? "Pending from admin" : service?.status === "approve" ? "Approved" : "Rejected"}
                                     </span>
                                   </h3>
                                   <p>{service?.description}</p>
@@ -636,7 +648,7 @@ const ViewBookingDetail = ({ bookingtrackingData }: BookingUpdateProps) => {
                                               </p>
                                               <span>${bookingData?.additionalServices?.total_material_cost || 0}</span>
                                             </div>
-
+                                            {/* 
                                             <div
                                               className="nested-dropdown-menu"
                                               style={{ display: showMaterialDropdown ? "block" : "none" }}
@@ -646,7 +658,6 @@ const ViewBookingDetail = ({ bookingtrackingData }: BookingUpdateProps) => {
                                                   <span className="header">Material Receipt</span>
                                                 </li>
 
-                                                {/* Sare added_services me se saare receipt_media ko ek single flat list me convert kiya */}
                                                 {(() => {
                                                   const allReceipts =
                                                     bookingData?.additionalServices?.added_services?.flatMap(
@@ -675,7 +686,7 @@ const ViewBookingDetail = ({ bookingtrackingData }: BookingUpdateProps) => {
                                                   );
                                                 })()}
                                               </ul>
-                                            </div>
+                                            </div> */}
                                           </div>
                                           {/* 2. Total Labour Cost Row */}
                                           <p style={{ display: "flex", justifyContent: "space-between", marginTop: "10px" }}>

@@ -6,11 +6,13 @@ import { useRouter } from 'next/navigation'
 import React from 'react'
 
 interface BookingUpdateProps {
-  bookingTrackingData?: any;
+  // bookingTrackingData?: any;
+  bookingPaymentInfo: any;
   bookingId?: any
+
 }
 
-const CompletePayment = ({ bookingTrackingData, bookingId }: BookingUpdateProps) => {
+const CompletePayment = ({ bookingPaymentInfo, bookingId }: BookingUpdateProps) => {
   const router = useRouter()
   return (
     <>
@@ -24,7 +26,7 @@ const CompletePayment = ({ bookingTrackingData, bookingId }: BookingUpdateProps)
             </div>
          <div className="modal-body">
               <div className="welcome-seva-ser">
-                <p>You’ve paid <span>${bookingTrackingData?.depositAmount}</span> The remaining balance is <span>${bookingTrackingData?.remainingCost}</span>, which you can pay now.</p>
+                <span> Kindly pay within 24 hrs .to avoid auto deduct & additional 3% charges.</span>
                 <Link href={`/payment?bookingId=${bookingId}&paymenttype=full`} className="primary-cta requ-suc same">Pay Now</Link>
               </div>
             </div>

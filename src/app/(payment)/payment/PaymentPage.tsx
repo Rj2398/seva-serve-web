@@ -57,34 +57,34 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
     Array.isArray(jobSummary?.offer_list) && jobSummary.offer_list.length > 0
       ? jobSummary.offer_list
       : [
-          ...(hasCouponOffer
-            ? [
-                {
-                  title: "Applied",
-                  code: couponOffer.coupon_code,
-                  description: `Get ${couponOffer.discount_percentage || 0}% off on checkout`,
-                },
-              ]
-            : []),
-          ...(hasBannerOffer
-            ? [
-                {
-                  title: "Applied",
-                  code: bannerOffer.coupon_code,
-                  description: `Get ${bannerOffer.discount_percentage || 0}% off on checkout`,
-                },
-              ]
-            : []),
-          ...(hasSubscriptionOffer
-            ? [
-                {
-                  title: "Subscribed",
-                  code: subscriptionLabel,
-                  description: `Get ${subscriptionOffer.discount_percentage || 0}% off on checkout`,
-                },
-              ]
-            : []),
-        ];
+        ...(hasCouponOffer
+          ? [
+            {
+              title: "Applied",
+              code: couponOffer.coupon_code,
+              description: `Get ${couponOffer.discount_percentage || 0}% off on checkout`,
+            },
+          ]
+          : []),
+        ...(hasBannerOffer
+          ? [
+            {
+              title: "Applied",
+              code: bannerOffer.coupon_code,
+              description: `Get ${bannerOffer.discount_percentage || 0}% off on checkout`,
+            },
+          ]
+          : []),
+        ...(hasSubscriptionOffer
+          ? [
+            {
+              title: "Subscribed",
+              code: subscriptionLabel,
+              description: `Get ${subscriptionOffer.discount_percentage || 0}% off on checkout`,
+            },
+          ]
+          : []),
+      ];
 
   const [paypalInstance, setPaypalInstance] = useState<any>(null);
   const [paypalLoading, setPaypalLoading] = useState(true);
@@ -519,6 +519,36 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
                           </b>
                         </h6>
 
+                        {
+                          jobSummary?.subscription_offer &&
+                          Object.keys(jobSummary?.subscription_offer).length > 0 && (
+                            <h6>
+                              Subscription Offers
+                              <span className="offer-tag">
+                                {jobSummary?.subscription_offer?.discount_percentage}% Off
+                              </span>
+                              <b>
+                                -$
+                                {Number(
+                                  jobSummary?.subscription_offer?.discount_amount || 0
+                                ).toFixed(2)}
+                              </b>
+                            </h6>
+                          )
+                        }
+                        <h6>
+                          Subscription Offers
+                          <span className="offer-tag">
+                            {jobSummary?.subscription_offer?.discount_percentage}% Off
+                          </span>
+                          <b>
+                            -$
+                            {Number(
+                              jobSummary?.subscription_offer?.discount_amount || 0
+                            ).toFixed(2)}
+                          </b>
+                        </h6>
+
                         <hr />
                         <h6 className="text-black">
                           Total Service Cost
@@ -527,18 +557,38 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
                               $
                               {Number(
                                 jobSummary?.grand_total_service_cost ??
-                                  jobSummary?.total_service_cost ??
-                                  0
+                                jobSummary?.total_service_cost ??
+                                0
                               ).toFixed(2)}
                             </del>{" "}
                             $
                             {Number(
                               jobSummary?.payable_service_cost ??
-                                jobSummary?.total_service_cost ??
-                                0
+                              jobSummary?.total_service_cost ??
+                              0
                             ).toFixed(2)}
                           </b>
                         </h6>
+                        {
+                          jobSummary?.banner_offer &&
+                          Object.keys(jobSummary.banner_offer).length > 0 && (
+                            <h6 className="text-black">
+                              Banner Offer
+                              <span className="offer-tag">
+                                {jobSummary?.banner_offer?.coupon_code}
+                              </span>
+                              <b >
+
+                                -$
+                                {Number(
+                                  jobSummary?.banner_offer?.discount_amount ??
+                                  0
+                                ).toFixed(2)}
+                              </b>
+                            </h6>
+                          )
+                        }
+
                         {hasCouponOffer && (
                           <h6>
                             Coupon Offer
@@ -555,16 +605,16 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
                         )}
                         {isCardOrPayPal &&
                           jobSummary?.paypal_charges?.total_fee != null && (
-                          <h6>
-                            Payment Gateway Charge
-                            <b>
-                              $
-                              {Number(
-                                jobSummary.paypal_charges.total_fee
-                              ).toFixed(2)}
-                            </b>
-                          </h6>
-                        )}
+                            <h6>
+                              Payment Gateway Charge
+                              <b>
+                                $
+                                {Number(
+                                  jobSummary.paypal_charges.total_fee
+                                ).toFixed(2)}
+                              </b>
+                            </h6>
+                          )}
                         <h6 className="mb-0" style={{ fontSize: "larger" }}>
                           Remaining Cost
                           <b
@@ -583,8 +633,8 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
                       <h4>Select Payment Method</h4>
 
                       <ul style={{ display: "flex", flexDirection: "column", gap: "15px", alignItems: "flex-start", justifyContent: "flex-start", width: "100%", textAlign: "left" }}>
-                       
-                         <li style={{ width: "100%", justifyContent: "flex-start", alignItems: "center", display: "flex" }}>
+
+                        <li style={{ width: "100%", justifyContent: "flex-start", alignItems: "center", display: "flex" }}>
                           <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", width: "100%", justifyContent: "flex-start" }}>
                             <input
                               type="radio"
@@ -598,8 +648,8 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
                             Pay by card(Debit/Credit)
                           </label>
                         </li>
-                       
-                       
+
+
                         <li style={{ width: "100%", justifyContent: "flex-start", alignItems: "center", display: "flex" }}>
                           <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", width: "100%", justifyContent: "flex-start" }}>
                             <input
@@ -632,40 +682,40 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
 
                         <li style={{ width: "100%", flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-start", display: "flex" }}>
                           <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", width: "100%", justifyContent: "flex-start" }}>
-                              <input
-                                type="radio"
-                                value="zelle"
-                                name="payment"
-                                checked={selectedMethod === "zelle"}
-                                onChange={(e) =>
-                                  setSelectedMethod(e.target.value)
-                                }
-                              />{" "}
-                              Zelle
-                            </label>
-                            {selectedMethod === "zelle" && (
-                              <div style={{ marginTop: "12px", width: "100%", paddingLeft: "25px" }}>
-                                {checkoutData?.zelle_phone && (
-                                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px", fontSize: "14px", fontWeight: "400" }}>
-                                    <span>Send amount to: <b>{checkoutData.zelle_phone}</b></span>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        navigator.clipboard.writeText(checkoutData.zelle_phone);
-                                        toast.success("Phone number copied!");
-                                      }}
-                                      style={{ background: "none", border: "none", cursor: "pointer", padding: "2px 6px", color: "#363636" }}
-                                      title="Copy phone number"
-                                    >
-                                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                      </svg>
-                                    </button>
-                                  </div>
-                                )}
+                            <input
+                              type="radio"
+                              value="zelle"
+                              name="payment"
+                              checked={selectedMethod === "zelle"}
+                              onChange={(e) =>
+                                setSelectedMethod(e.target.value)
+                              }
+                            />{" "}
+                            Zelle
+                          </label>
+                          {selectedMethod === "zelle" && (
+                            <div style={{ marginTop: "12px", width: "100%", paddingLeft: "25px" }}>
+                              {checkoutData?.zelle_phone && (
+                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px", fontSize: "14px", fontWeight: "400" }}>
+                                  <span>Send amount to: <b>{checkoutData.zelle_phone}</b></span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      navigator.clipboard.writeText(checkoutData.zelle_phone);
+                                      toast.success("Phone number copied!");
+                                    }}
+                                    style={{ background: "none", border: "none", cursor: "pointer", padding: "2px 6px", color: "#363636" }}
+                                    title="Copy phone number"
+                                  >
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                  </button>
+                                </div>
+                              )}
 
-                                {/* {checkoutData?.zelle_email && (
+                              {/* {checkoutData?.zelle_email && (
                                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px", fontSize: "14px", fontWeight: "400" }}>
                                     <span>Send amount to: <b>{checkoutData.zelle_email}</b></span>
                                     <button
@@ -684,9 +734,9 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
                                     </button>
                                   </div>
                                 )} */}
-                              </div>
-                            )}
-                          </li>
+                            </div>
+                          )}
+                        </li>
                       </ul>
 
                       <h4>Have a Coupon?</h4>
@@ -709,14 +759,14 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
                     </div>
                   </div>
 
-                  <div className="smart-analysis">
+                  {/* <div className="smart-analysis">
                     <p>
                       You have 24 hours to complete the payment, else it will be
                       deducted automatically from the added credit card with 3%
                       extra charge.
                     </p>
-                  </div>
-                  <br />
+                  </div> */}
+                  {/* <br /> */}
                   <div className="payment-btom">
                     <div className="card-help">
                       {selectedMethod === "paypal" ? (
@@ -750,8 +800,8 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
                         >
                           Confirm Payment
                         </button>
-                      ) : selectedMethod === "card"?(
-                           <button
+                      ) : selectedMethod === "card" ? (
+                        <button
                           type="button"
                           onClick={handleProceed}
                           className="primary-cta"
@@ -759,8 +809,8 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
                         >
                           Pay Now
                         </button>
-                      ):
-                      null}
+                      ) :
+                        null}
                     </div>
                   </div>
                 </div>

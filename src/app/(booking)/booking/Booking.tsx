@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import toast from "react-hot-toast";
 import VideoModal from "@/components/modals/VideoModal";
+import CompletePayment from "@/components/modals/bookingmodals/CompletePayment";
 
 const canReschedule = (
   bookingDateTime: string | Date | null | undefined
@@ -943,7 +944,7 @@ export default function Booking({ initialBookingData }: BookingProps) {
                                                       item?.zelle_payment_status ===
                                                         "pending"
                                                         ? undefined
-                                                        : "#pay-remaining-popup"
+                                                        : "#completePayment"
                                                     }
                                                     data-bs-toggle={
                                                       item?.zelle_payment_status ===
@@ -1358,11 +1359,12 @@ export default function Booking({ initialBookingData }: BookingProps) {
         onConfirm={handleContractorRequest}
       />
       <RescheduleRequestSubmit />
-      <PaymentRemainingPopup
+      <CompletePayment
         bookingPaymentInfo={bookingPaymentInfo}
         bookingId={bookingId !== null ? String(bookingId) : ""}
-        quote_id={quote_id}
+        // quote_id={quote_id}
       />
+   
       <CancelBooking
         isOpen={showCancle}
         setIsOpen={setShowCancle}

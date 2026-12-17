@@ -532,23 +532,23 @@ useEffect(() => {
                                    {(activeTab === "requested" && item?.has_admin_remarks) && (
                                     <span onClick={() =>{ setShowRemarks
                                     (true),setQuoteId(item.quote_id)}}  
-  style={{
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "8px",
-    color: "#991318",
-    backgroundColor: "#F6E9E9",
-    border: "1px solid #F6E9E9",
-    borderRadius: "30px",
-    padding: "8px 18px",
-    margin: "0 5px",
-    fontSize: "16px",
-    fontWeight: "500",
-  }}
->
-  <i className="fa-solid fa-comments"></i>
-  Remarks
-</span>)}
+                                      style={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: "8px",
+                                        color: "#991318",
+                                        backgroundColor: "#F6E9E9",
+                                        border: "1px solid #F6E9E9",
+                                        borderRadius: "30px",
+                                        padding: "8px 18px",
+                                        margin: "0 5px",
+                                        fontSize: "16px",
+                                        fontWeight: "500",
+                                      }}
+                                    >
+                                      <i className="fa-solid fa-comments"></i>
+                                      Remarks
+                                    </span>)}
                                      </p>
                                   {item?.has_additional_services && (
                                     <p className="right">Additional Services</p>
