@@ -30,7 +30,7 @@ const CompletedService = ({ bookingTrackingData, bookingId }: BookingUpdateProps
         </div>
       </div>
 
-      <CompletePayment bookingTrackingData={bookingTrackingData} bookingId={bookingId} />
+      <CompletePayment bookingPaymentInfo={bookingTrackingData} bookingId={bookingId} />
     </>
   )
 }
