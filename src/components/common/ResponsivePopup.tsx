@@ -1,19 +1,20 @@
 
-
 "use client";
 
 import { useEffect, useState } from "react";
 
 const GOOGLE_PLAY_URL =
   "https://play.google.com/store/search?q=SevaServe&c=apps";
-const APP_STORE_URL = "https://apps.apple.com/us/search?term=SevaServe";
+
+const APP_STORE_URL =
+  "https://apps.apple.com/us/search?term=SevaServe";
 
 const ResponsivePopup = () => {
   const [isOpen, setIsOpen] = useState(false);
 
- useEffect(() => {
-  setIsOpen(true);
-}, []);
+  useEffect(() => {
+    setIsOpen(true);
+  }, []);
 
   if (!isOpen) return null;
 
@@ -38,32 +39,53 @@ const ResponsivePopup = () => {
           ×
         </button>
 
-        <div className="app-download-icon" aria-hidden="true">
-          <i className="fa-solid fa-mobile-screen-button"></i>
+        <div className="app-download-content">
+
+          {/* Left Content */}
+          <div className="app-download-text">
+
+            <h2 id="app-download-title">
+              Get the SevaServe App
+            </h2>
+
+            <p>
+              Download our app for a smoother SevaServe experience.
+            </p>
+
+            <div className="app-download-buttons">
+
+              <a
+                className="app-download-link"
+                href={GOOGLE_PLAY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i className="fa-brands fa-google-play" aria-hidden="true"></i>
+                Download on Google Play
+              </a>
+
+              <a
+                className="app-download-link"
+                href={APP_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i className="fa-brands fa-apple" aria-hidden="true"></i>
+                Download on the App Store
+              </a>
+
+            </div>
+          </div>
+
+          {/* Right Phone Image */}
+          <div className="app-download-image">
+            <img
+              src="/images/iPhone-13-Pro-Front.png"
+              alt="SevaServe App Preview"
+            />
+          </div>
+
         </div>
-
-        <h2 id="app-download-title">Get the SevaServe App</h2>
-        <p>Download our app for a smoother SevaServe experience.</p>
-
-        <a
-          className="app-download-link"
-          href={GOOGLE_PLAY_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <i className="fa-brands fa-google-play" aria-hidden="true"></i>
-          Download on Google Play
-        </a>
-
-        <a
-          className="app-download-link"
-          href={APP_STORE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <i className="fa-brands fa-apple" aria-hidden="true"></i>
-          Download on the App Store
-        </a>
       </section>
     </div>
   );
