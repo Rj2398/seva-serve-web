@@ -7284,63 +7284,23 @@ div#importantNoticeModal .modal-dialog {
     height: 250px;
 }
 
+/* =========================================
+   SHIVM NEW CHANGES - APP DOWNLOAD POPUP
+========================================= */
+
 .app-download-overlay {
   position: fixed !important;
   inset: 0;
   width: 100%;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.6);
+  height: 100dvh;
+  background: rgba(0, 0, 0, 0.65);
   display: flex !important;
   align-items: center;
   justify-content: center;
-  z-index: 999999 !important;
   padding: 15px;
-}
-
-.app-download-popup {
-  display: block !important;
-  position: relative;
-  width: 100%;
-  max-width: 420px;
-  background: #fff;
-  border-radius: 16px;
-  padding: 25px;
-  z-index: 1000000;
-}
-
-
-.app-download-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 25px;
-  width: 100%;
-}
-
-.app-download-text {
-  flex: 1;
-  min-width: 0;
-}
-
-/* .app-download-image {
-  flex: 0 0 40%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-} */
-
-
-.app-download-overlay {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  z-index: 999999;
+  box-sizing: border-box;
+  z-index: 999999 !important;
 }
 
 .app-download-popup {
@@ -7350,32 +7310,40 @@ div#importantNoticeModal .modal-dialog {
   background: #fff;
   border-radius: 18px;
   padding: 35px;
+  box-sizing: border-box;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  z-index: 1000000;
+  max-height: calc(100dvh - 30px);
+  overflow-y: auto;
 }
 
 .app-download-close {
   position: absolute;
-  top: 12px;
-  right: 16px;
+  top: 10px;
+  right: 15px;
   border: none;
   background: transparent;
   font-size: 27px;
+  line-height: 1;
   color: #555;
   cursor: pointer;
-  z-index: 2;
+  z-index: 5;
 }
+
+/* Main horizontal layout */
 
 .app-download-content {
   display: flex;
-  align-items: stretch;
+  flex-direction: row;
+  align-items: center;
   justify-content: space-between;
-  gap: 35px;
+  gap: 25px;
   width: 100%;
   min-height: 300px;
 }
 
 .app-download-text {
-  flex: 1;
+  flex: 1.15;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -7412,15 +7380,17 @@ div#importantNoticeModal .modal-dialog {
   justify-content: center;
   gap: 10px;
   width: 100%;
+  min-height: 45px;
   box-sizing: border-box;
   background: #a3132a;
   color: #fff !important;
   text-decoration: none !important;
-  padding: 14px 16px;
+  padding: 12px 10px;
   border-radius: 9px;
   font-size: 14px;
   font-weight: 600;
   transition: background 0.2s ease;
+  white-space: nowrap;
 }
 
 .app-download-link:hover {
@@ -7432,11 +7402,12 @@ div#importantNoticeModal .modal-dialog {
   flex-shrink: 0;
 }
 
-/* Desktop Image Alignment */
+/* Phone image */
+
 .app-download-image {
-  flex: 1;
+  flex: 0.85;
   min-width: 0;
-  min-height: 300px;
+  height: 330px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -7444,90 +7415,256 @@ div#importantNoticeModal .modal-dialog {
 }
 
 .app-download-image img {
-     display: block;
-    width: 100%;
-    height: 387px;
-    max-width: none;
-    max-height: none;
-    object-fit: contain;
-    object-position: center;
-    transform: scale(1.25);
-    margin-left: 88px;
-    margin-top: 64px;
+  display: block;
+  width: 100%;
+  height: 443px;
+  max-width: 260px;
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+  margin-top: 50px;
 }
 
-/* Tablet */
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
 @media (max-width: 767px) {
+
   .app-download-popup {
-    max-width: 520px;
-    padding: 35px 25px;
+    max-width: 620px;
+    padding: 35px 22px 25px;
   }
 
   .app-download-content {
-    min-height: 260px;
-    gap: 20px;
+    flex-direction: row;
+    min-height: 250px;
+    gap: 12px;
+  }
+
+  .app-download-text {
+    flex: 1.2;
   }
 
   .app-download-text h2 {
-    font-size: 22px;
+    font-size: 21px;
   }
 
-  .app-download-image {
-    min-height: 260px;
+  .app-download-text p {
+    font-size: 13px;
+    margin-bottom: 18px;
   }
 
-  .app-download-image img {
-    height: 260px;
-    transform: scale(1.15);
+  .app-download-buttons {
+    gap: 10px;
   }
 
   .app-download-link {
     font-size: 12px;
-    padding: 12px 8px;
+    padding: 11px 7px;
+    gap: 7px;
+  }
+
+  .app-download-link i {
+    font-size: 16px;
+  }
+
+  .app-download-image {
+    flex: 0.8;
+    height: 250px;
+  }
+
+  .app-download-image img {
+    max-width: 200px;
   }
 }
 
-/* Mobile */
+/* =========================================
+   MOBILE RESPONSIVE
+   Horizontal layout maintained
+========================================= */
+
+
+/* =========================================
+   SHIVM NEW CHANGES - MOBILE PHONE FIX
+========================================= */
+
 @media (max-width: 480px) {
+
+  .app-download-overlay {
+    padding: 10px;
+  }
+
   .app-download-popup {
-    max-width: 380px;
-    padding: 40px 20px 25px;
+    width: 100%;
+    max-width: 420px;
+    padding: 35px 12px 20px;
+    border-radius: 14px;
+    overflow: visible;
   }
 
   .app-download-content {
-    flex-direction: column;
+    display: flex;
+    flex-direction: row !important;
     align-items: center;
-    gap: 20px;
-    min-height: auto;
+    justify-content: space-between;
+    gap: 5px;
+    min-height: 280px;
   }
 
+  /* LEFT CONTENT */
+
   .app-download-text {
-    width: 100%;
+    flex: 1.2;
+    width: auto;
+    min-width: 0;
+    align-items: center;
+    text-align: center;
   }
 
   .app-download-text h2 {
-    font-size: 23px;
+    font-size: clamp(14px, 4vw, 19px);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .app-download-text p {
+    font-size: clamp(10px, 2.8vw, 12px);
+    line-height: 1.5;
+    margin-bottom: 15px;
   }
 
   .app-download-buttons {
     width: 100%;
+    gap: 9px;
   }
 
   .app-download-link {
     width: 100%;
-    font-size: 14px;
+    min-height: 36px;
+    padding: 9px 4px;
+    font-size: clamp(9px, 2.7vw, 11px);
+    gap: 5px;
+    border-radius: 6px;
+    white-space: normal;
+    line-height: 1.25;
   }
 
+  .app-download-link i {
+    font-size: 13px;
+  }
+
+  /* RIGHT PHONE IMAGE - ORIGINAL SIZE PRESERVED */
+
   .app-download-image {
-    width: 100%;
-    min-height: 200px;
-    flex: none;
+    flex: 0 0 40%;
+    width: 40%;
+    min-width: 0;
+    height: 280px;
+    min-height: 280px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: visible;
   }
 
   .app-download-image img {
-    width: 100%;
-    height: 200px;
-    max-width: 190px;
+    display: block;
+    width: auto;
+    /* height: 340px; */
+    height: 267px;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    object-position: center;
     transform: scale(1.1);
+     margin: 40px 0 0 30px;
+  }
+
+  .app-download-close {
+    top: 8px;
+    right: 10px;
+    font-size: 23px;
+  }
+}
+
+/* =========================================
+   EXTRA SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+
+  .app-download-popup {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .app-download-content {
+    gap: 3px;
+    min-height: 250px;
+  }
+
+  .app-download-text h2 {
+    font-size: 14px;
+  }
+
+  .app-download-text p {
+    font-size: 10px;
+  }
+
+  .app-download-link {
+    font-size: 9px;
+    gap: 3px;
+    padding: 8px 3px;
+  }
+
+  .app-download-image {
+    flex: 0 0 40%;
+    width: 40%;
+    height: 260px;
+    min-height: 260px;
+  }
+
+  .app-download-image img {
+    height: 267px;
+    width: auto;
+    max-width: none;
+    transform: scale(1.05);
+    margin: 40px 0 0 30px;
+  
+}
+
+
+/* =========================================
+   EXTRA SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+
+  .app-download-popup {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .app-download-content {
+    gap: 3px;
+  }
+
+  .app-download-text h2 {
+    font-size: 14px;
+  }
+
+  .app-download-text p {
+    font-size: 10px;
+  }
+
+  .app-download-link {
+    font-size: 9px;
+    gap: 3px;
+    padding: 8px 3px;
+  }
+
+  .app-download-image {
+    height: 165px;
   }
 }

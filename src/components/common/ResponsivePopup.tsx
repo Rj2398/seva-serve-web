@@ -43,25 +43,27 @@ const ResponsivePopup = () => {
 
           {/* Left Content */}
           <div className="app-download-text">
-
             <h2 id="app-download-title">
               Get the SevaServe App
             </h2>
 
             <p>
-              Download our app for a smoother SevaServe experience.
+              Download our app for a smoother
+              SevaServe experience.
             </p>
 
             <div className="app-download-buttons">
-
               <a
                 className="app-download-link"
                 href={GOOGLE_PLAY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <i className="fa-brands fa-google-play" aria-hidden="true"></i>
-                Download on Google Play
+                <i
+                  className="fa-brands fa-google-play"
+                  aria-hidden="true"
+                />
+                <span>Download on Google Play</span>
               </a>
 
               <a
@@ -70,10 +72,12 @@ const ResponsivePopup = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <i className="fa-brands fa-apple" aria-hidden="true"></i>
-                Download on the App Store
+                <i
+                  className="fa-brands fa-apple"
+                  aria-hidden="true"
+                />
+                <span>Download on the App Store</span>
               </a>
-
             </div>
           </div>
 
@@ -92,6 +96,10 @@ const ResponsivePopup = () => {
 };
 
 export default ResponsivePopup;
+
+
+
+
 
 
 
