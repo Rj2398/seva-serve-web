@@ -853,7 +853,10 @@ const RefferalHistory = ({ initialReferralData }: Props) => {
                         textTransform: "capitalize",
                       }}
                     >
-                      {referralDetail.reward_referred?.status || "Pending"}
+                      {referralDetail.reward_referred?.status
+                    ? referralDetail.reward_referred.status.charAt(0).toUpperCase() +
+                      referralDetail.reward_referred.status.slice(1)
+                    : "Pending"}
                     </span>
                   </div>
                 </div>
