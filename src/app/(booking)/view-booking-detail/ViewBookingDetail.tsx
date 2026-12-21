@@ -21,7 +21,7 @@ const ViewBookingDetail = ({ bookingtrackingData }: BookingUpdateProps) => {
   const router = useRouter()
   const searchParams = useSearchParams();
   const returnToBooking = searchParams.get("returnTo") === "booking";
-  const [showDropdown, setShowDropdown] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(true);
   const [showMaterialDropdown, setShowMaterialDropdown] = useState(false);
   const [selectedVideoModalUrl, setSelectedVideoModalUrl] = useState<string | null>(null);
   const [expandedQuotes, setExpandedQuotes] = useState<Record<number, boolean>>(
@@ -636,7 +636,7 @@ const ViewBookingDetail = ({ bookingtrackingData }: BookingUpdateProps) => {
                                             <div
                                               className="nested-toggle"
                                               style={{ cursor: "pointer" }}
-                                              onClick={() => setShowMaterialDropdown(!showMaterialDropdown)}
+                                              onClick={() => setShowMaterialDropdown(showMaterialDropdown)}
                                             >
                                               <p>
                                                 Material Cost

@@ -5967,6 +5967,7 @@ div#costDropdown span {
   width: 12px;
   margin-left: 5px;
   transition: 0.3s;
+  display:none
 }
 
 /* Main Dropdown */
