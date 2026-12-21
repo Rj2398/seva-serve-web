@@ -981,7 +981,7 @@ useEffect(() => {
                       <div className="pipe-leakage">
                         <div className="left-leakage">
                           <span></span>
-                          <p>{item?.status || "On-going"} Booking</p>
+                          <p>{item?.status.charAt(0).toUpperCase() + item?.status.slice(1) || "On-going"} Booking</p>
                         </div>
                         <div className="right-leakage">
                           <div className="leakage-img">

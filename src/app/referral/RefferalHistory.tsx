@@ -265,7 +265,7 @@ const RefferalHistory = ({ initialReferralData }: Props) => {
                       <td className="reward-cell">${item.reward}</td>
                       <td>
                         <span className={`status-badge ${item.status}`}>
-                          {item.status}
+                          {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
                         </span>
                       </td>
                       <td>
@@ -744,14 +744,14 @@ const RefferalHistory = ({ initialReferralData }: Props) => {
                     </span>
                   </div>
                 </div>
-                <hr
+                {/* <hr
                   style={{
                     border: "none",
                     borderTop: "1px solid #F1F5F9",
                     margin: "8px 0",
                   }}
-                />
-                <div
+                /> */}
+                {/* <div
                   style={{
                     display: "flex",
                     justifyContent: "space-between",
@@ -803,7 +803,7 @@ const RefferalHistory = ({ initialReferralData }: Props) => {
                       {referralDetail.reward_referrer?.status || "Pending"}
                     </span>
                   </div>
-                </div>
+                </div> */}
                 <div
                   style={{
                     display: "flex",
