@@ -172,56 +172,105 @@ const Header = () => {
               </div>
             </div>
           ) : (
-            <div className="dropdown location">
-              <Link href="/">
-                <span
-                  style={{
-                    color: "black",
-                    marginLeft: "25px",
-                    fontWeight: "500",
-                  }}
-                >
-                  Home
-                </span>
-              </Link>
-              <Link href="/about">
-                <span
-                  style={{
-                    color: "black",
-                    marginLeft: "25px",
-                    fontWeight: "500",
-                  }}
-                >
-                  About us
-                </span>
-              </Link>
-              <Link
-                href="/services"
-                data-bs-target="#login-screen-1"
-                data-bs-toggle="modal"
-              >
-                <span
-                  style={{
-                    color: "black",
-                    marginLeft: "25px",
-                    fontWeight: "500",
-                  }}
-                >
-                  Services
-                </span>
-              </Link>
-              <Link href="/help-support">
-                <span
-                  style={{
-                    color: "black",
-                    marginLeft: "25px",
-                    fontWeight: "500",
-                  }}
-                >
-                  Contact us
-                </span>
-              </Link>
-            </div>
+            // <div className="dropdown location">
+            //   <Link href="/">
+            //     <span
+            //       style={{
+            //         color: "black",
+            //         marginLeft: "25px",
+            //         fontWeight: "500",
+            //       }}
+            //     >
+            //       Home
+            //     </span>
+            //   </Link>
+            //   <Link href="/https://sevaservcorp.yilstaging.com/about-us">
+            //     <span
+            //       style={{
+            //         color: "black",
+            //         marginLeft: "25px",
+            //         fontWeight: "500",
+            //       }}
+            //     >
+            //       About us fgfdgfg
+            //     </span>
+            //   </Link>
+            //   <Link
+            //     href="/services"
+            //     data-bs-target="#login-screen-1"
+            //     data-bs-toggle="modal"
+            //   >
+            //     <span
+            //       style={{
+            //         color: "black",
+            //         marginLeft: "25px",
+            //         fontWeight: "500",
+            //       }}
+            //     >
+            //       Services
+            //     </span>
+            //   </Link>
+            //   <Link href="/help-support">
+            //     <span
+            //       style={{
+            //         color: "black",
+            //         marginLeft: "25px",
+            //         fontWeight: "500",
+            //       }}
+            //     >
+            //       Contact us
+            //     </span>
+            //   </Link>
+            // </div>
+
+
+<div className="dropdown location">
+  <Link href="/">
+    <span
+      style={{
+        color: "black",
+        marginLeft: "25px",
+        fontWeight: "500",
+      }}
+    >
+      Home
+    </span>
+  </Link>
+
+  <a
+    href="https://sevaservcorp.yilstaging.com/about-us/"
+    style={{
+      color: "black",
+      marginLeft: "25px",
+      fontWeight: "500",
+    }}
+  >
+    About Us
+  </a>
+
+  <a
+    href="https://sevaservcorp.yilstaging.com/our-services/"
+    style={{
+      color: "black",
+      marginLeft: "25px",
+      fontWeight: "500",
+    }}
+  >
+    Services
+  </a>
+
+  <a
+    href="https://sevaservcorp.yilstaging.com/contact-us/"
+    style={{
+      color: "black",
+      marginLeft: "25px",
+      fontWeight: "500",
+    }}
+  >
+    Contact Us
+  </a>
+</div>
+
           )}
         </div>
 

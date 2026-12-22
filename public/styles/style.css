@@ -7584,3 +7584,35 @@ div#importantNoticeModal .modal-dialog {
     width: 88px;
   }
 }
+
+
+
+.otp-copy-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #f8f8f8;
+  padding: 10px 15px;
+
+}
+
+.otp-copy-wrapper p {
+  margin: 0;
+}
+
+.otp-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: #704f5a;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 5px;
+}
+
+.otp-copy-btn:hover {
+  color: #991318;
+}

@@ -19,13 +19,29 @@ const OtpModal = ({ emailLogin = false, loginValue = "" }: OtpModalProps) => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [timer, setTimer] = useState(30);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyOtp = async () => {
+  if (!userData?.otp) return;
+
+  try {
+    await navigator.clipboard.writeText(String(userData.otp));
+    setCopied(true);
+
+    setTimeout(() => {
+      setCopied(false);
+    }, 2000);
+  } catch (error) {
+    console.error("Failed to copy OTP:", error);
+  }
+};
 
   // Read storage data safely inside the component body
   const userData: any =
     typeof window !== "undefined" && sessionStorage.getItem("userData")
       ? JSON.parse(sessionStorage.getItem("userData")!)
       : null;
-
+console.log(userData);
   // ✅ TIMER FIX: Clean implementation that starts immediately on modal mount
   // useEffect(() => {
   //   const intervalId = setInterval(() => {
@@ -449,6 +465,26 @@ const isProfileComplete = Boolean(name && phone);
                   Enter the 5-digit code we sent to <br />
                   {emailLogin ? displayValue : `+1 ${displayValue}`}
                 </p>
+
+                 {/* <p>
+                 {userData?.otp}
+                </p> */}
+
+                <div className="otp-copy-wrapper">
+  <p>{userData?.otp || "N/A"}</p>
+
+  {userData?.otp && (
+    <button
+      type="button"
+      onClick={handleCopyOtp}
+      className="otp-copy-btn"
+      title="Copy OTP"
+    >
+      <i className={`fa-solid ${copied ? "fa-check" : "fa-copy"}`}></i>
+      <span>{copied ? "Copied!" : "Copy"}</span>
+    </button>
+  )}
+</div>
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();

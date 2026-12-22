@@ -120,7 +120,7 @@ const LoginModal = () => {
       setLoading(false);
 
       if (response.success) {
-        toast.success(`OTP sent successfully! ${response?.data?.data?.otp}`);
+        toast.success(`OTP sent successfully!`);
 
         sessionStorage.setItem(
           "userData",
