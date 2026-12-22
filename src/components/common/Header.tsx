@@ -334,7 +334,7 @@ const Header = () => {
                 data-bs-auto-close="outside"
               >
                 <img
-                  src={profileImage || "/images/header/user-icon.svg"}
+                  src={profileImage || "/images/defaultUserIcon.png"}
                   alt="Profile"
                 />
               </button>
@@ -384,7 +384,7 @@ const Header = () => {
                       </svg>
                       <img
                         src={
-                          profileImage || "/images/inner-page/user-profile.svg"
+                          profileImage || "/images/defaultUserIcon.png"
                         }
                         alt="User Avatar"
                         style={{

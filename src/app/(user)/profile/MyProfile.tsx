@@ -632,7 +632,7 @@ const handleSave = async () => {
                             <img
                               src={
                                 profileData?.profile_image ||
-                                "/images/inner-page/user-profile.svg"
+                                "/images/defaultUserIcon.png"
                               }
                               alt="Profile"
                             />
