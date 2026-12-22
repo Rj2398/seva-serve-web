@@ -19,6 +19,8 @@ export default function ChoosePlan({ initialPlanData }: PlanProps) {
   console.log("plansData", myPlans.plans);
 
   const couponCode = myPlans.plans.coupon;
+
+  console.log("couponCode", couponCode);
   const hasActiveSubscription =
     myPlans?.plans?.subscription?.status === "active";
 

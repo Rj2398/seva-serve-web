@@ -41,7 +41,7 @@ const OtpModal = ({ emailLogin = false, loginValue = "" }: OtpModalProps) => {
     typeof window !== "undefined" && sessionStorage.getItem("userData")
       ? JSON.parse(sessionStorage.getItem("userData")!)
       : null;
-console.log(userData);
+
   // ✅ TIMER FIX: Clean implementation that starts immediately on modal mount
   // useEffect(() => {
   //   const intervalId = setInterval(() => {
