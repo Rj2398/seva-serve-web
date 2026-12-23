@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+// import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 // import { notifications } from '../../json/notification.json'
 import { globalServerRequest } from "@/actions/globalApi";
 import { useRouter } from "next/navigation";
@@ -113,6 +114,13 @@ const NotificationDropdown = () => {
   const [hasNextPage, setHasNextPage] = useState(true);
   const [loading, setLoading] = useState(false);
 
+
+  const isFetchingRef = useRef(false);
+const pendingRefreshRef = useRef(false);
+const activeTabRef = useRef(activeTab);
+
+activeTabRef.current = activeTab;
+
   console.log("activeTab", activeTab);
   const typeMap = {
     All: "all",
@@ -120,73 +128,168 @@ const NotificationDropdown = () => {
     Alerts: "alert",
   };
 
-  const fetchNotifications = async (page = 1) => {
-    if (loading) return;
+//   const fetchNotifications = async (page = 1) => {
+//     if (loading) return;
 
-    setLoading(true);
+//     setLoading(true);
 
-    try {
-      const response = await globalServerRequest({
-        endpoint: "notification",
-        method: "POST",
-        payload: {
-          type: typeMap[activeTab as keyof typeof typeMap],
-          pageNo: page,
-          limit: 10,
-        },
-      });
+//     try {
+//       const response = await globalServerRequest({
+//         endpoint: "notification",
+//         method: "POST",
+//         payload: {
+//           type: typeMap[activeTab as keyof typeof typeMap],
+//           pageNo: page,
+//           limit: 10,
+//         },
+//       });
 
-      // if (response?.success) {
-      //   const data = response?.data?.data;
+//       // if (response?.success) {
+//       //   const data = response?.data?.data;
 
-      //   if (page === 1) {
-      //     setNotificationsData(data?.notifications || []);
-      //   } else {
-      //     setNotificationsData((prev: any[]) => [
-      //       ...prev,
-      //       ...(data?.notifications || []),
-      //     ]);
-      //   }
+//       //   if (page === 1) {
+//       //     setNotificationsData(data?.notifications || []);
+//       //   } else {
+//       //     setNotificationsData((prev: any[]) => [
+//       //       ...prev,
+//       //       ...(data?.notifications || []),
+//       //     ]);
+//       //   }
 
-      //   setHasNextPage(data?.hasNextPage || false);
-      // } 
+//       //   setHasNextPage(data?.hasNextPage || false);
+//       // } 
       
-      if (response?.success) {
-  const data = response?.data?.data;
+//       if (response?.success) {
+//   const data = response?.data?.data;
 
-  let notificationList = data?.notifications || [];
+//   let notificationList = data?.notifications || [];
 
-  // Active tab ke according filter
-  if (activeTab !== "All") {
-    const selectedType = typeMap[activeTab as keyof typeof typeMap];
+//   // Active tab ke according filter
+//   if (activeTab !== "All") {
+//     const selectedType = typeMap[activeTab as keyof typeof typeMap];
 
-    notificationList = notificationList.filter(
-      (item: any) => item.type?.toLowerCase() === selectedType
-    );
-  }
+//     notificationList = notificationList.filter(
+//       (item: any) => item.type?.toLowerCase() === selectedType
+//     );
+//   }
 
-  if (page === 1) {
-    setNotificationsData(notificationList);
-  } else {
-    setNotificationsData((prev: any[]) => [
-      ...prev,
-      ...notificationList,
-    ]);
-  }
+//   if (page === 1) {
+//     setNotificationsData(notificationList);
+//   } else {
+//     setNotificationsData((prev: any[]) => [
+//       ...prev,
+//       ...notificationList,
+//     ]);
+//   }
 
-  setHasNextPage(data?.hasNextPage || false);
-}
-      else {
-        if (page === 1) {
-          setNotificationsData([]);
-        }
-        setHasNextPage(false);
-      }
-    } finally {
-      setLoading(false);
+//   setHasNextPage(data?.hasNextPage || false);
+// }
+//       else {
+//         if (page === 1) {
+//           setNotificationsData([]);
+//         }
+//         setHasNextPage(false);
+//       }
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+
+const fetchNotifications = async (page = 1) => {
+  if (isFetchingRef.current) {
+    if (page === 1) {
+      pendingRefreshRef.current = true;
     }
+    return;
+  }
+
+  isFetchingRef.current = true;
+  setLoading(true);
+
+  const requestTab = activeTabRef.current;
+
+  const currentTypeMap = {
+    All: "all",
+    Offers: "offer",
+    Alerts: "alert",
   };
 
+  try {
+    const response = await globalServerRequest({
+      endpoint: "notification",
+      method: "POST",
+      payload: {
+        type: currentTypeMap[requestTab as keyof typeof currentTypeMap],
+        pageNo: page,
+        limit: 10,
+      },
+    });
+
+    if (requestTab !== activeTabRef.current) {
+      if (page === 1) {
+        pendingRefreshRef.current = true;
+      }
+      return;
+    }
+
+    if (response?.success) {
+      const data = response?.data?.data;
+      let notificationList = data?.notifications || [];
+
+      if (requestTab !== "All") {
+        const selectedType =
+          currentTypeMap[requestTab as keyof typeof currentTypeMap];
+
+        notificationList = notificationList.filter(
+          (item: any) => item.type?.toLowerCase() === selectedType
+        );
+      }
+
+      if (page === 1) {
+        setNotificationsData(notificationList);
+      } else {
+        setNotificationsData((prev: any[]) => [
+          ...prev,
+          ...notificationList,
+        ]);
+      }
+
+      setHasNextPage(data?.hasNextPage || false);
+
+      // Shivm new changes: Notify Header after successful API response.
+      if (page === 1) {
+        window.dispatchEvent(
+          new Event("notificationFetchSuccess")
+        );
+      }
+    } else {
+      if (page === 1) {
+        setNotificationsData([]);
+        window.dispatchEvent(
+          new Event("notificationFetchFailed")
+        );
+      }
+
+      setHasNextPage(false);
+    }
+  } catch (error) {
+    console.error("Notification API error:", error);
+    if (page === 1) {
+      window.dispatchEvent(
+        new Event("notificationFetchFailed")
+      );
+    }
+  } finally {
+    isFetchingRef.current = false;
+    setLoading(false);
+
+    if (pendingRefreshRef.current) {
+      pendingRefreshRef.current = false;
+      fetchNotifications(1);
+    }
+  }
+};
   console.log(getNotificationDetails("Quote request submitted"));
   console.log(getNotificationDetails("Technician assigned"));
   console.log(getNotificationDetails("Job completed — rate prompt"));
@@ -222,23 +325,46 @@ const NotificationDropdown = () => {
     }
   };
 
-  useEffect(() => {
-    setPageNo(1);
-    setHasNextPage(true);
-    fetchNotifications(1);
-  }, [activeTab]);
+  // useEffect(() => {
+  //   setPageNo(1);
+  //   setHasNextPage(true);
+  //   fetchNotifications(1);
+  // }, [activeTab]);
+
+  // useEffect(() => {
+  //   const handleNewNotification = () => {
+  //     setPageNo(1);
+  //     setHasNextPage(true);
+  //     fetchNotifications(1);
+  //   };
+  //   window.addEventListener("newNotification", handleNewNotification);
+  //   return () => {
+  //     window.removeEventListener("newNotification", handleNewNotification);
+  //   };
+  // }, [activeTab]);
 
   useEffect(() => {
-    const handleNewNotification = () => {
-      setPageNo(1);
-      setHasNextPage(true);
-      fetchNotifications(1);
-    };
-    window.addEventListener("newNotification", handleNewNotification);
-    return () => {
-      window.removeEventListener("newNotification", handleNewNotification);
-    };
-  }, [activeTab]);
+  setPageNo(1);
+  setHasNextPage(true);
+  fetchNotifications(1);
+}, [activeTab]);
+
+useEffect(() => {
+  const handleNewNotification = () => {
+    console.log("Firebase notification event received");
+
+    setPageNo(1);
+    setHasNextPage(true);
+
+    fetchNotifications(1);
+  };
+
+  window.addEventListener("newNotification", handleNewNotification);
+
+  return () => {
+    window.removeEventListener("newNotification", handleNewNotification);
+  };
+}, []);
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;

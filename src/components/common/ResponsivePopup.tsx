@@ -144,20 +144,6 @@ export default ResponsivePopup;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // "use client";
 
 // import { useEffect, useState } from "react";

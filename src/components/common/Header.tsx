@@ -1,12 +1,76 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+// import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { db } from "@/config/firebase";
+import {
+  doc,
+  onSnapshot,
+  updateDoc,
+} from "firebase/firestore";
+
+
+import { jwtDecode } from "jwt-decode";
 import SidebarMenu from "../sidebar/SidebarMenu";
 import Link from "next/link";
 import NotificationDropdown from "./NotificationDropdown";
 import SevaServeAgentPanel from "./SevaServeAgentPanel";
 import Cart from "./Cart";
 import { globalServerRequest } from "@/actions/globalApi";
+
+const extractUserIdFromObject = (obj: any): string | number | null => {
+  if (!obj || typeof obj !== "object") return null;
+  return (
+    obj.user_id ??
+    obj.id ??
+    obj.userId ??
+    obj.user?.user_id ??
+    obj.user?.id ??
+    obj.user?.userId ??
+    obj.data?.user_id ??
+    obj.data?.id ??
+    obj.data?.userId ??
+    obj.data?.user?.user_id ??
+    obj.data?.user?.id ??
+    obj.data?.user?.userId ??
+    null
+  );
+};
+
+const resolveFirebaseUserId = (userData: any): string | null => {
+  const fromUserData = extractUserIdFromObject(userData);
+  if (fromUserData != null && String(fromUserData).trim() !== "") {
+    return String(fromUserData);
+  }
+
+  if (typeof window === "undefined") return null;
+
+  const rawUser = localStorage.getItem("user");
+  if (rawUser) {
+    try {
+      const parsed = JSON.parse(rawUser);
+      const fromStorage = extractUserIdFromObject(parsed);
+      if (fromStorage != null && String(fromStorage).trim() !== "") {
+        return String(fromStorage);
+      }
+
+      const token =
+        parsed?.access_token || parsed?.data?.access_token || parsed?.token;
+      if (typeof token === "string" && token) {
+        const decoded = jwtDecode<Record<string, unknown>>(token);
+        const fromJwt =
+          decoded?.user_id ?? decoded?.id ?? decoded?.userId ?? decoded?.sub;
+        if (fromJwt != null && String(fromJwt).trim() !== "") {
+          return String(fromJwt);
+        }
+      }
+    } catch {
+      // Ignore parse/decode errors and return null below.
+    }
+  }
+
+  return null;
+};
 
 const Header = () => {
   const [loginStatus, setLoginStatus] = useState<string | null>(null);
@@ -61,6 +125,136 @@ const Header = () => {
       window.removeEventListener("loginStatusChanged", syncAuthenticationState);
     };
   }, [endpoint]);
+
+  const firebaseUserId =
+    loginStatus === "true" ? resolveFirebaseUserId(userData) : null;
+
+  // shivm new changes - Firebase real-time notification listener
+// shivm new changes - Firebase notification listener
+useEffect(() => {
+  if (loginStatus !== "true") return;
+
+  if (!firebaseUserId) {
+    console.error("Firebase notification: User ID missing", userData);
+    return;
+  }
+
+  const documentId = String(firebaseUserId);
+
+  const notificationDocRef = doc(
+    db,
+    "notificationStatus",
+    documentId
+  );
+
+  let isProcessing = false;
+  let isResetting = false;
+  let latestFirebaseStatus = false;
+
+  // API success hone ke baad Firebase status false karo.
+  const handleNotificationFetchSuccess = async () => {
+    if (!latestFirebaseStatus && !isProcessing) {
+      return;
+    }
+
+    if (isResetting) {
+      return;
+    }
+
+    isResetting = true;
+    try {
+      await updateDoc(notificationDocRef, {
+        notification_status: false,
+      });
+
+      latestFirebaseStatus = false;
+      isProcessing = false;
+      console.log("Firebase notification status reset to false");
+    } catch (error) {
+      console.error("Failed to reset Firebase notification status:", error);
+      isProcessing = false;
+    } finally {
+      isResetting = false;
+    }
+  };
+
+  // Unlock processing state if notification API failed so future updates aren't blocked.
+  const handleNotificationFetchFailed = () => {
+    isProcessing = false;
+  };
+
+  window.addEventListener(
+    "notificationFetchSuccess",
+    handleNotificationFetchSuccess
+  );
+  window.addEventListener(
+    "notificationFetchFailed",
+    handleNotificationFetchFailed
+  );
+
+  const unsubscribe = onSnapshot(
+    notificationDocRef,
+    (snapshot) => {
+      if (!snapshot.exists()) {
+        console.error("Firebase notification document not found:", documentId);
+        latestFirebaseStatus = false;
+        isProcessing = false;
+        return;
+      }
+
+      const firebaseData = snapshot.data();
+
+      if (
+        firebaseData?.user_id != null &&
+        String(firebaseData.user_id) !== documentId
+      ) {
+        console.error("Firebase user ID mismatch");
+        return;
+      }
+
+      const rawStatus = firebaseData?.notification_status;
+
+      const currentStatus =
+        rawStatus === true ||
+        rawStatus === 1 ||
+        rawStatus === "true";
+
+      latestFirebaseStatus = currentStatus;
+      console.log("Firebase notification status:", currentStatus);
+
+      if (!currentStatus) {
+        isProcessing = false;
+        return;
+      }
+
+      // Ek hi true status par multiple API events prevent karo.
+      if (isProcessing || isResetting) return;
+
+      isProcessing = true;
+
+      console.log("NEW NOTIFICATION DETECTED");
+
+      window.dispatchEvent(new Event("newNotification"));
+    },
+    (error) => {
+      console.error("Firebase notification error:", error);
+      isProcessing = false;
+    }
+  );
+
+  return () => {
+    unsubscribe();
+
+    window.removeEventListener(
+      "notificationFetchSuccess",
+      handleNotificationFetchSuccess
+    );
+    window.removeEventListener(
+      "notificationFetchFailed",
+      handleNotificationFetchFailed
+    );
+  };
+}, [loginStatus, firebaseUserId]);
 
   const getCurrentLocation = () => {
     return new Promise<{

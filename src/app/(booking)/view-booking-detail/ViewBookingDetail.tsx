@@ -29,6 +29,8 @@ const ViewBookingDetail = ({ bookingtrackingData }: BookingUpdateProps) => {
   );
 
 
+  console.log(db,"jdsfsklksdjskdjf shivam")
+
   console.log(bookingData?.is_pop_up, "shivamkjjkdksfdjasf")
 
   const bookingId = bookingData?.bookingId || bookingData?.id;

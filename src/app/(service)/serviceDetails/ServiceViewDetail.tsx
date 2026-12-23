@@ -1458,8 +1458,8 @@ export default function ServiceViewDetail({
                       setPendingAction(null);
                     }}
                     style={{
-                      padding: "10px 20px",
-                      borderRadius: "6px",
+                      padding: "8px 15px",
+                      borderRadius: "20px",
                       border: "1px solid #ddd",
                       background: "#f8f9fa",
                       color: "#333",
@@ -1470,6 +1470,9 @@ export default function ServiceViewDetail({
                   </button>
 
                   <button
+                  style={{        
+                     padding: "8px 15px",
+                      borderRadius: "20px",}}
                     type="button"
                     data-bs-dismiss="modal"
                     onClick={() => setPendingAction(null)}
