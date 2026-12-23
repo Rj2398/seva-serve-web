@@ -500,7 +500,8 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                           fontSize: "12px",
                         }}
                       >
-                        <span>Get upto 20% OFF more</span>
+                        {/* <span>Get upto 20% OFF more</span> */}
+                        <span>Subscribe Now & Get Exclusive Offers</span>
                         <button
                           type="button"
                           onClick={() =>

@@ -9,19 +9,61 @@ const GOOGLE_PLAY_URL =
 const APP_STORE_URL =
   "https://apps.apple.com/us/search?term=SevaServe";
 
+const POPUP_SHOWN_STORAGE_KEY = "hasSeenAppDownloadPopup";
+
+const isNotificationDeepLink = () => {
+  if (typeof window === "undefined") return false;
+  const params = new URLSearchParams(window.location.search);
+  return (
+    params.has("quoteId") ||
+    params.has("bookingId") ||
+    params.has("openRemarks")
+  );
+};
+
 const ResponsivePopup = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    setIsOpen(true);
+    if (typeof window === "undefined") return;
+
+    const alreadyShown =
+      sessionStorage.getItem(POPUP_SHOWN_STORAGE_KEY) === "true";
+
+    if (alreadyShown || isNotificationDeepLink()) {
+      return;
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      if (
+        sessionStorage.getItem(POPUP_SHOWN_STORAGE_KEY) === "true" ||
+        isNotificationDeepLink()
+      ) {
+        return;
+      }
+
+      sessionStorage.setItem(POPUP_SHOWN_STORAGE_KEY, "true");
+      setIsOpen(true);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
   }, []);
+
+  const handleClose = () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem(POPUP_SHOWN_STORAGE_KEY, "true");
+    }
+    setIsOpen(false);
+  };
 
   if (!isOpen) return null;
 
   return (
     <div
       className="app-download-overlay"
-      onClick={() => setIsOpen(false)}
+      onClick={handleClose}
     >
       <section
         className="app-download-popup"
@@ -34,7 +76,7 @@ const ResponsivePopup = () => {
           className="app-download-close"
           type="button"
           aria-label="Close app download popup"
-          onClick={() => setIsOpen(false)}
+          onClick={handleClose}
         >
           ×
         </button>

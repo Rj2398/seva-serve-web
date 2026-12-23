@@ -9,6 +9,10 @@ export default function ProfilePage() {
   const [initialProfile, setInitialProfile] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
+  console.log("Initial Profile Data:", initialProfile);
+
+
+
   useEffect(() => {
     const fetchProfile = async () => {
       try {

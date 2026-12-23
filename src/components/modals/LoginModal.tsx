@@ -426,8 +426,8 @@ const LoginModal = () => {
                     </button>
                   </form>
 
-                  {/* <div className="divider"></div> */}
-{/* 
+                  <div className="divider"></div>
+
                   <div
                     className="email-option"
                     onClick={() => {
@@ -452,7 +452,7 @@ const LoginModal = () => {
                         ? "Continue with phone"
                         : "Continue with mail"}
                     </span>
-                  </div> */}
+                  </div>
 
                   {/* <p className="terms"> */}
 

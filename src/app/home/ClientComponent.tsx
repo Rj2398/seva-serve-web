@@ -123,71 +123,19 @@ const ClientComponent = ({ data, isLogin = false }: homeprops) => {
             const userData = JSON.parse(userStr);
             const user = userData?.user || userData;
 
-            const name = String(user?.name ?? "").trim();
+            const name = String(
+              user?.name ?? userData?.name ?? data?.user?.name ?? ""
+            ).trim();
             const phone = String(user?.phone ?? "").trim();
             const email = String(user?.email ?? "").trim();
 
-            const loginMethod = String(
-              user?.loginMethod ||
-                user?.login_method ||
-                user?.channel ||
-                userData?.loginMethod ||
-                userData?.login_method ||
-                userData?.channel ||
-                ""
-            ).toLowerCase();
-
-            let isPhoneLogin = false;
-            if (
-              loginMethod.includes("phone") ||
-              loginMethod.includes("mobile")
-            ) {
-              isPhoneLogin = true;
-            } else if (loginMethod.includes("email")) {
-              isPhoneLogin = false;
-            } else {
-              let sessionChannel = "";
-              try {
-                const sessionUserData = JSON.parse(
-                  sessionStorage.getItem("userData") || "{}"
-                );
-                sessionChannel = String(
-                  sessionUserData?.channel || ""
-                ).toLowerCase();
-              } catch (e) {}
-
-              if (
-                sessionChannel.includes("phone") ||
-                sessionChannel.includes("mobile")
-              ) {
-                isPhoneLogin = true;
-              } else if (sessionChannel.includes("email")) {
-                isPhoneLogin = false;
-              } else if (phone && !email) {
-                isPhoneLogin = true;
-              } else if (email && !phone) {
-                isPhoneLogin = false;
-              } else {
-                isPhoneLogin = Boolean(phone);
-              }
-            }
-
-            // For phone login: name is mandatory, phone is mandatory, email is optional.
-            // For email login: name, phone, and email are mandatory.
-            const isProfileComplete =
-              (isPhoneLogin
-                ? Boolean(name && phone)
-                : Boolean(name && phone && email)) &&
-              user?.isProfileCompleted !== false &&
-              user?.isProfileCompleted !== "false" &&
-              userData?.isProfileCompleted !== false &&
-              userData?.isProfileCompleted !== "false";
+            // Only name is mandatory; phone and email are optional.
+            const isProfileComplete = Boolean(name);
 
             console.log("HOME PROFILE CHECK:", {
               name,
               phone,
               email,
-              isPhoneLogin,
               isProfileComplete,
             });
 

@@ -23,6 +23,8 @@ interface Remark {
   created_at?: string;
   user_type?: string;
   user_name?: string;
+  quote_number?:string
+
 }
 
 const RemarksPopup = ({ onClose, quoteId }: RemarksPopupProps) => {
@@ -31,6 +33,8 @@ const RemarksPopup = ({ onClose, quoteId }: RemarksPopupProps) => {
   const [remarksData, setRemarksData] = useState<Remark[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isPosting, setIsPosting] = useState(false);
+
+  console.log(remarksData)
 
   // GET REMARKS
   const fetchRemarks = async () => {
@@ -163,7 +167,7 @@ const RemarksPopup = ({ onClose, quoteId }: RemarksPopupProps) => {
         <div className="remarks-popup-header">
           <h6>Remarks</h6>
           <span className="remarks-request-id">
-            Quote ID: {quoteId}
+            Quote ID: {remarksData?.[0]?.quote_number}
           </span>
         </div>
 

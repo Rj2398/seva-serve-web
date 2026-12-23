@@ -127,7 +127,7 @@ const Header = () => {
   };
 
   // Safe variables based on common API setups (fallback if nested inside .user or flat)
-  const profileImage = userData?.profileImage || "/images/header/user-icon.svg";
+  const profileImage = userData?.profileImage ;
   const userName = userData?.user?.name || userData?.name || "Hello Username";
   const userPhone = userData?.user?.phone || userData?.phone || "";
   let Address = null;

@@ -218,11 +218,21 @@ const Payment = () => {
 
                                                                         </div>
                                                                         <div className={`paid ${isPending ? 'pending' : ''}`}>
+                                                                            <p className="amount"><span style={{fontSize:"15px"}}>{item?.code}</span></p>
                                                                             <h5>
                                                                                 {title}
                                                                             </h5>
                                                                             <p>{date} {time ? `• ${time}` : ''}</p>
-                                                                            <p className="amount">Amount : <span>{amountText}</span></p>
+                                                                            {/* <p className="amount">Amount : <span>{isPaid ? `-${amountText}` : ''}</span></p> */}
+                                                                            <p className="amount">
+                                                                            Amount : <span>
+                                                                                {status === "paid"
+                                                                                ? `-${amountText}`
+                                                                                : status === "refunded"
+                                                                                    ? `+${amountText}`
+                                                                                    : amountText}
+                                                                            </span>
+                                                                            </p>
                                                                         </div>
                                                                     </div>
 

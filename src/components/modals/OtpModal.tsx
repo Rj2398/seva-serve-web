@@ -204,16 +204,13 @@ const OtpModal = ({ emailLogin = false, loginValue = "" }: OtpModalProps) => {
         // const phone = typeof userObj?.phone === "string" ? userObj.phone.trim() : "";
         // const email = typeof userObj?.email === "string" ? userObj.email.trim() : "";
 
-        // Check profile completion (Name and Phone mandatory, Email optional)
-const userObj = verifyData?.user ? verifyData.user : verifyData;
+        // Check profile completion (Only Name mandatory; Phone and Email optional)
+        const userObj = verifyData?.user ? verifyData.user : verifyData;
 
-const name =
-  typeof userObj?.name === "string" ? userObj.name.trim() : "";
+        const name =
+          typeof userObj?.name === "string" ? userObj.name.trim() : "";
 
-const phone =
-  typeof userObj?.phone === "string" ? userObj.phone.trim() : "";
-
-const isProfileComplete = Boolean(name && phone);
+        const isProfileComplete = Boolean(name);
 
         // const isProfileComplete =
         //   Boolean(name.length > 0) &&

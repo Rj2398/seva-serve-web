@@ -24,9 +24,12 @@ const MyProfile = ({ initialData }: MyProfileProps) => {
     phone: initialData ? initialData.phone ?? "" : "",
     email: initialData ? initialData.email ?? "" : "",
     profile_image:
-      initialData?.profile_image || "/images/inner-page/user-profile.svg",
+      initialData?.profile_image,
     created_at: initialData?.created_at || null,
   });
+
+
+  console.log("profileData", profileData);
 
   useEffect(() => {
     return () => {
@@ -53,13 +56,12 @@ const MyProfile = ({ initialData }: MyProfileProps) => {
     const currentData = localUserData || initialData;
 
     if (currentData) {
-      const name = currentData.name ?? localUserData?.name ?? "";
+      const name = currentData.name || localUserData?.name || initialData?.name || "";
       const phone = currentData.phone ?? localUserData?.phone ?? "";
       const email = currentData.email ?? localUserData?.email ?? "";
       const profile_image =
-        currentData.profile_image ||
-        localUserData?.profile_image ||
-        "/images/inner-page/user-profile.svg";
+        currentData.profile_image
+   
       const created_at =
         currentData.created_at || localUserData?.created_at || null;
 
@@ -81,9 +83,8 @@ const MyProfile = ({ initialData }: MyProfileProps) => {
       //   localUserData?.isProfileCompleted !== false &&
       //   localUserData?.isProfileCompleted !== "false";
 
-      const isProfileComplete =
-  Boolean(name?.trim()) &&
-  Boolean(phone?.trim());
+      // Only name is mandatory; email and phone number are optional
+      const isProfileComplete = Boolean(name?.trim());
 
       if (!isProfileComplete) {
         setIsEditing(true);
@@ -455,37 +456,10 @@ const handleSave = async () => {
     currentUser?.isProfileCompleted === true ||
     currentUser?.isProfileCompleted === "true";
 
-  const loginMethod = String(
-    currentUser?.loginMethod ||
-      currentUser?.login_method ||
-      currentUser?.authMethod ||
-      currentUser?.auth_method ||
-      currentUser?.loginType ||
-      currentUser?.login_type ||
-      ""
-  ).toLowerCase();
-
-  // Identify login method
-  const isPhoneLogin =
-    loginMethod.includes("phone") ||
-    loginMethod.includes("mobile") ||
-    loginMethod.includes("otp") ||
-    (!loginMethod && !!currentUser?.phone && !currentUser?.email);
-
-  // First-time profile validation
-  if (!isProfileAlreadyCompleted) {
-    if (!profileData.name?.trim()) {
-      toast.error("Name is required");
-      return;
-    }
-
-    // Email login requires phone number
-    if (!isPhoneLogin && !profileData.phone?.trim()) {
-      toast.error("Phone number is required");
-      return;
-    }
-
-    // Phone login does not require email
+  // Only name is mandatory; phone number and email are optional
+  if (!profileData.name?.trim()) {
+    toast.error("Name is required");
+    return;
   }
 
   // Validate email only when entered
