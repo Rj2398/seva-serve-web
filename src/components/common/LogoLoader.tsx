@@ -43,19 +43,19 @@ const GlobalLoader = () => {
       className={isHiding ? "seva-hide" : ""}
     >
       <div className="seva-loader-content">
-        {/* <img
-          src="/images/Sevaserve-logo-loading-60fps.mp4"
+        <img
+          src="https://sevaservcorp.yilstaging.com/wp-content/uploads/2026/12/Sevaserve-logo-loading-animation-1.gif"
           alt="Seva Serve Loading"
           className="seva-loader-gif"
+        />
+        {/* <video
+          src="/images/Sevaserve-logo-loading-60fps.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="seva-loader-gif"
         /> */}
-        <video
-  src="/images/Sevaserve-logo-loading-60fps.mp4"
-  autoPlay
-  muted
-  loop
-  playsInline
-  className="seva-loader-gif"
-/>
       </div>
 
       <style jsx>{`
@@ -64,7 +64,7 @@ const GlobalLoader = () => {
           inset: 0;
           width: 100%;
           height: 100%;
-          background: #ffffff;
+          background:transparent;
           display: flex;
           align-items: center;
           justify-content: center;
