@@ -29,7 +29,7 @@ const ViewBookingDetail = ({ bookingtrackingData }: BookingUpdateProps) => {
   );
 
 
-  console.log(db,"jdsfsklksdjskdjf shivam")
+  console.log(db, "jdsfsklksdjskdjf shivam")
 
   console.log(bookingData?.is_pop_up, "shivamkjjkdksfdjasf")
 
@@ -591,7 +591,7 @@ const ViewBookingDetail = ({ bookingtrackingData }: BookingUpdateProps) => {
                                           : ""
                                         }`}
                                     >
-                                      {service?.status === "request" ? "Pending from admin" : service?.status === "approve" ? "Approved" : "Rejected"}
+                                      {service?.status === "request" ? "Pending from admin" : service?.status === "approve" ? "Accepted" : "Rejected"}
                                     </span>
                                   </h3>
                                   <p>{service?.description}</p>

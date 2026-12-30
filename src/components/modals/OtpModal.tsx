@@ -1,9 +1,17 @@
 "use client";
 
 import { globalServerRequest } from "@/actions/globalApi";
+import { generateFCMToken } from "@/utils/generateFCMToken";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
+
+const stripUsCountryCode = (rawValue: string): string => {
+  const digits = rawValue.replace(/\D/g, "");
+  return digits.length === 11 && digits.startsWith("1")
+    ? digits.slice(1)
+    : digits;
+};
 
 interface OtpModalProps {
   emailLogin?: boolean; // Maps to your isEmailLogin state
@@ -76,9 +84,12 @@ const OtpModal = ({ emailLogin = false, loginValue = "" }: OtpModalProps) => {
     }, 1000);
   };
 
-  const value = loginValue || userData?.value;
+  const isEmailChannel = emailLogin || userData?.channel === "email";
+  const value = String(loginValue || userData?.value || "");
 
-  const displayValue = emailLogin ? value : value?.replace(/\d(?=\d{4})/g, "*");
+  const displayValue = isEmailChannel
+    ? value
+    : stripUsCountryCode(value).replace(/\d(?=\d{4})/g, "*");
 
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
@@ -103,15 +114,47 @@ const OtpModal = ({ emailLogin = false, loginValue = "" }: OtpModalProps) => {
     document.getElementById(`otp-${lastIndex}`)?.focus();
   };
 
+  const resetOtpState = () => {
+    setOtp(["", "", "", "", ""]);
+    setError("");
+    setLoading(false);
+    setCopied(false);
+  };
+
   useEffect(() => {
     const handleStartTimer = () => {
+      resetOtpState();
       startOtpTimer();
     };
 
     window.addEventListener("start-otp-timer", handleStartTimer);
 
+    const otpModal = document.getElementById("login-screen-2");
+    const handleModalReset = () => {
+      resetOtpState();
+    };
+    const handleModalHidden = () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      resetOtpState();
+    };
+
+    if (otpModal) {
+      otpModal.addEventListener("show.bs.modal", handleModalReset);
+      otpModal.addEventListener("hidden.bs.modal", handleModalHidden);
+    }
+
     return () => {
       window.removeEventListener("start-otp-timer", handleStartTimer);
+      if (otpModal) {
+        otpModal.removeEventListener("show.bs.modal", handleModalReset);
+        otpModal.removeEventListener("hidden.bs.modal", handleModalHidden);
+      }
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
     };
   }, []); // Empty dependency array ensures it runs only once on mount
   // Start the timer when the component mounts
@@ -290,15 +333,23 @@ const OtpModal = ({ emailLogin = false, loginValue = "" }: OtpModalProps) => {
     setError("");
 
     const endPoint = "auth/otp/request/customer";
-
-    // ✅ PROPS FALLBACK
-    const payload = {
-      value: userData?.value || loginValue,
-      channel: userData?.channel || (emailLogin ? "email" : "phone"),
-      role: "customer",
-    };
+    const channel = userData?.channel || (emailLogin ? "email" : "phone");
+    const rawValue = String(userData?.value || loginValue || "").trim();
+    const resendValue =
+      channel === "phone" ? stripUsCountryCode(rawValue) : rawValue;
 
     try {
+      const fcmToken = await generateFCMToken();
+
+      // ✅ PROPS FALLBACK
+      const payload = {
+        value: resendValue,
+        channel,
+        role: "customer",
+        fcmToken: fcmToken || "",
+        deviceType: "web",
+      };
+
       const response = await globalServerRequest({
         endpoint: endPoint,
         method: "POST",
@@ -308,6 +359,12 @@ const OtpModal = ({ emailLogin = false, loginValue = "" }: OtpModalProps) => {
       setLoading(false);
 
       if (response.success) {
+        if (response?.data?.data) {
+          sessionStorage.setItem(
+            "userData",
+            JSON.stringify(response.data.data)
+          );
+        }
         toast.success(
           response?.data?.message || "A brand new OTP has been sent!"
         );
@@ -340,6 +397,7 @@ const OtpModal = ({ emailLogin = false, loginValue = "" }: OtpModalProps) => {
               className="btn-close"
               data-bs-dismiss="modal"
               aria-label="Close"
+              onClick={resetOtpState}
             ></button>
           </div>
           <div className="modal-body">
@@ -451,7 +509,7 @@ const OtpModal = ({ emailLogin = false, loginValue = "" }: OtpModalProps) => {
               </div>
               <div className="right-slider-pop">
                 <h5>
-                  {emailLogin ? "Verify Your Email" : "Verify Your Number"}
+                  {isEmailChannel ? "Verify Your Email" : "Verify Your Number"}
                 </h5>
                 {/* <p>
                   Enter the 5-digit code we sent to <br />
@@ -460,7 +518,7 @@ const OtpModal = ({ emailLogin = false, loginValue = "" }: OtpModalProps) => {
                 </p> */}
                 <p>
                   Enter the 5-digit code we sent to <br />
-                  {emailLogin ? displayValue : `+1 ${displayValue}`}
+                  {isEmailChannel ? displayValue : `+1 ${displayValue}`}
                 </p>
 
                  {/* <p>

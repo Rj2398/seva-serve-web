@@ -41,7 +41,7 @@ const GlobalLoader = () => {
         left: 0,
         width: "100vw",
         height: "100vh",
-        backgroundColor: "rgba(255, 255, 255, 0.9)",
+        backgroundColor: "rgba(255, 255, 255, 0.3)",
         zIndex: 999999,
         display: "flex",
         justifyContent: "center",
@@ -52,7 +52,7 @@ const GlobalLoader = () => {
     >
       <div
         ref={animationRef}
-        style={{ width: "100px", height: "100px", backgroundColor: "transparent" }}
+        style={{ width: "100px", height: "100px",  backgroundColor: "rgba(255, 255, 255, 0.3)",}}
       />
     </div>
   );
