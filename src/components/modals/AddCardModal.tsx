@@ -7,9 +7,15 @@ interface AddCardModalProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
   onClose?: () => void;
+  returnUrl?: string;
 }
 
-const AddCardModal: React.FC<AddCardModalProps> = ({ isOpen, setIsOpen, onClose }) => {
+const AddCardModal: React.FC<AddCardModalProps> = ({
+  isOpen,
+  setIsOpen,
+  onClose,
+  returnUrl,
+}) => {
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Sync React's isOpen prop with Bootstrap's programmatic Modal instance
@@ -79,7 +85,11 @@ const AddCardModal: React.FC<AddCardModalProps> = ({ isOpen, setIsOpen, onClose 
                   card.
                 </p>
                 <Link
-                  href="/add-new-card"
+                  href={
+                    returnUrl
+                      ? `/add-new-card?return_url=${encodeURIComponent(returnUrl)}`
+                      : "/add-new-card"
+                  }
                   onClick={() => {
                     setIsOpen(false);
                   }}

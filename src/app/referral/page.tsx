@@ -1,5 +1,7 @@
+import { Suspense } from "react"
 import { globalServerRequest } from "@/actions/globalApi"
 import RefferalHistory from "./RefferalHistory"
+import LogoLoader from "@/components/common/LogoLoader"
 
 export default async function RefferalHistoryPage() {
     const initialReferralData = {
@@ -72,7 +74,9 @@ export default async function RefferalHistoryPage() {
 
     return (
         <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-950">
-            <RefferalHistory initialReferralData={initialReferralData} />
+            <Suspense fallback={<LogoLoader />}>
+                <RefferalHistory initialReferralData={initialReferralData} />
+            </Suspense>
         </div>
     )
 

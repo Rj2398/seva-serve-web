@@ -125,14 +125,14 @@ const SummaryEstimate = () => {
   };
 
   useEffect(() => {
-  const status = String(summary_estimate?.status || "")
-    .toLowerCase()
-    .trim();
+    const status = String(summary_estimate?.status || "")
+      .toLowerCase()
+      .trim();
 
-  if (["requested", "quote_requested", "quote requested"].includes(status)) {
-    setIsQuoteRequested(true);
-  }
-}, [summary_estimate]);
+    if (["requested", "quote_requested", "quote requested"].includes(status)) {
+      setIsQuoteRequested(true);
+    }
+  }, [summary_estimate]);
 
   const fetchQuote = async () => {
     if (!activeRequestId) return;
@@ -170,6 +170,11 @@ const SummaryEstimate = () => {
 
   // Redux data se bhi hasCard check karo
   useEffect(() => {
+    if (checkLocalStorage() === true && extractCardStatus(apiEstimate) !== false) {
+      setHasCard(true);
+      setShowAddCardModal(false);
+      return;
+    }
     const cardStatusFromRedux = extractCardStatus(summary_estimate, reduxData);
     if (cardStatusFromRedux !== null) {
       setHasCard(cardStatusFromRedux);
@@ -177,7 +182,7 @@ const SummaryEstimate = () => {
         setShowAddCardModal(true);
       }
     }
-  }, [summary_estimate, reduxData]);
+  }, [summary_estimate, reduxData, apiEstimate]);
 
   // LocalStorage check helper
   const checkLocalStorage = () => {
@@ -229,9 +234,14 @@ const SummaryEstimate = () => {
     }
 
     // ✅ Card check: API ya state se agar card nahi hai to AddCardModal popup dikhao aur request block karo
+    const apiCard = extractCardStatus(apiEstimate);
+    const localCard = checkLocalStorage();
     const currentCard =
-      hasCard &&
-      extractCardStatus(apiEstimate, summary_estimate) !== false;
+      apiCard !== null
+        ? apiCard
+        : localCard !== null
+          ? localCard
+          : hasCard && extractCardStatus(summary_estimate) !== false;
 
     if (!currentCard) {
       setPendingQuoteSlots(incomingSlots || availabilitySlots || null);
@@ -912,127 +922,127 @@ const SummaryEstimate = () => {
                                   </div> */}
 
                                   <div
-                                      className="p-3 bg-white"
-                                      style={{
-                                        borderRadius: "24px",
-                                        border: "1px solid #99131833",
-                                      }}
+                                    className="p-3 bg-white"
+                                    style={{
+                                      borderRadius: "24px",
+                                      border: "1px solid #99131833",
+                                    }}
+                                  >
+                                    <p
+                                      className="small mb-3 fw-semibold text-muted"
+                                      style={{ fontSize: "13px" }}
                                     >
-                                      <p
-                                        className="small mb-3 fw-semibold text-muted"
-                                        style={{ fontSize: "13px" }}
-                                      >
-                                        Uploaded Image/Video
-                                      </p>
+                                      Uploaded Image/Video
+                                    </p>
 
-                                      <div className="d-flex flex-wrap gap-3">
-                                        {subCat?.media?.map((url: any, index: any) => {
-                                          const mediaUrl =
-                                            typeof url === "object"
-                                              ? url?.url
-                                              : url || "images/inner-page/issue-icon.svg";
+                                    <div className="d-flex flex-wrap gap-3">
+                                      {subCat?.media?.map((url: any, index: any) => {
+                                        const mediaUrl =
+                                          typeof url === "object"
+                                            ? url?.url
+                                            : url || "images/inner-page/issue-icon.svg";
 
-                                          const isVideo =
-                                            (typeof url === "object" &&
-                                              (url?.type?.startsWith("video/") ||
-                                                url?.resource_type === "video" ||
-                                                url?.mimeType?.startsWith("video/"))) ||
-                                            /\.(mp4|webm|ogg|mov|avi|m4v)(\?.*)?$/i.test(
-                                              mediaUrl
-                                            ) ||
-                                            /\/video\//i.test(mediaUrl);
+                                        const isVideo =
+                                          (typeof url === "object" &&
+                                            (url?.type?.startsWith("video/") ||
+                                              url?.resource_type === "video" ||
+                                              url?.mimeType?.startsWith("video/"))) ||
+                                          /\.(mp4|webm|ogg|mov|avi|m4v)(\?.*)?$/i.test(
+                                            mediaUrl
+                                          ) ||
+                                          /\/video\//i.test(mediaUrl);
 
-                                          return (
-                                            <div key={index}>
-                                              {isVideo ? (
-                                                <div
-                                                  role="button"
-                                                  tabIndex={0}
-                                                  onClick={() =>
-                                                    setSelectedVideoModalUrl(mediaUrl)
-                                                  }
+                                        return (
+                                          <div key={index}>
+                                            {isVideo ? (
+                                              <div
+                                                role="button"
+                                                tabIndex={0}
+                                                onClick={() =>
+                                                  setSelectedVideoModalUrl(mediaUrl)
+                                                }
+                                                style={{
+                                                  position: "relative",
+                                                  width: "125px",
+                                                  height: "125px",
+                                                  cursor: "pointer",
+                                                  display: "flex",
+                                                  alignItems: "center",
+                                                  justifyContent: "center",
+                                                  borderRadius: "20px",
+                                                  overflow: "hidden",
+                                                  border: "1px solid #eee",
+                                                }}
+                                                title="Play video"
+                                              >
+                                                <video
+                                                  src={mediaUrl}
+                                                  muted
+                                                  playsInline
+                                                  preload="metadata"
                                                   style={{
-                                                    position: "relative",
-                                                    width: "125px",
-                                                    height: "125px",
-                                                    cursor: "pointer",
+                                                    width: "100%",
+                                                    height: "100%",
+                                                    objectFit: "cover",
+                                                    borderRadius: "20px",
+                                                    display: "block",
+                                                    pointerEvents: "none",
+                                                  }}
+                                                />
+                                                {/* Centered play button overlay without browser controls */}
+                                                <div
+                                                  style={{
+                                                    position: "absolute",
+                                                    top: "50%",
+                                                    left: "50%",
+                                                    transform: "translate(-50%, -50%)",
+                                                    width: "36px",
+                                                    height: "36px",
+                                                    borderRadius: "50%",
+                                                    backgroundColor: "rgba(0, 0, 0, 0.65)",
+                                                    boxShadow: "0 2px 8px rgba(0,0,0,0.35)",
                                                     display: "flex",
                                                     alignItems: "center",
                                                     justifyContent: "center",
-                                                    borderRadius: "20px",
-                                                    overflow: "hidden",
-                                                    border: "1px solid #eee",
+                                                    color: "#ffffff",
+                                                    pointerEvents: "none",
                                                   }}
-                                                  title="Play video"
                                                 >
-                                                  <video
-                                                    src={mediaUrl}
-                                                    muted
-                                                    playsInline
-                                                    preload="metadata"
-                                                    style={{
-                                                      width: "100%",
-                                                      height: "100%",
-                                                      objectFit: "cover",
-                                                      borderRadius: "20px",
-                                                      display: "block",
-                                                      pointerEvents: "none",
-                                                    }}
-                                                  />
-                                                  {/* Centered play button overlay without browser controls */}
-                                                  <div
-                                                    style={{
-                                                      position: "absolute",
-                                                      top: "50%",
-                                                      left: "50%",
-                                                      transform: "translate(-50%, -50%)",
-                                                      width: "36px",
-                                                      height: "36px",
-                                                      borderRadius: "50%",
-                                                      backgroundColor: "rgba(0, 0, 0, 0.65)",
-                                                      boxShadow: "0 2px 8px rgba(0,0,0,0.35)",
-                                                      display: "flex",
-                                                      alignItems: "center",
-                                                      justifyContent: "center",
-                                                      color: "#ffffff",
-                                                      pointerEvents: "none",
-                                                    }}
+                                                  <svg
+                                                    width="16"
+                                                    height="16"
+                                                    viewBox="0 0 24 24"
+                                                    fill="currentColor"
+                                                    style={{ marginLeft: "2px" }}
                                                   >
-                                                    <svg
-                                                      width="16"
-                                                      height="16"
-                                                      viewBox="0 0 24 24"
-                                                      fill="currentColor"
-                                                      style={{ marginLeft: "2px" }}
-                                                    >
-                                                      <path d="M8 5v14l11-7z" />
-                                                    </svg>
-                                                  </div>
+                                                    <path d="M8 5v14l11-7z" />
+                                                  </svg>
                                                 </div>
-                                              ) : (
-                                                <img
-                                                  src={mediaUrl}
-                                                  alt={`Uploaded attachment ${index + 1}`}
-                                                  style={{
-                                                    width: "125px",
-                                                    height: "125px",
-                                                    objectFit: "cover",
-                                                    borderRadius: "20px",
-                                                    border: "1px solid #eee",
-                                                  }}
-                                                />
-                                              )}
-                                            </div>
-                                          );
-                                        })}
+                                              </div>
+                                            ) : (
+                                              <img
+                                                src={mediaUrl}
+                                                alt={`Uploaded attachment ${index + 1}`}
+                                                style={{
+                                                  width: "125px",
+                                                  height: "125px",
+                                                  objectFit: "cover",
+                                                  borderRadius: "20px",
+                                                  border: "1px solid #eee",
+                                                }}
+                                              />
+                                            )}
+                                          </div>
+                                        );
+                                      })}
 
-                                        {(!subCat?.media || subCat?.media?.length === 0) && (
-                                          <p className="text-muted small m-0">
-                                            No media uploaded
-                                          </p>
-                                        )}
-                                      </div>
+                                      {(!subCat?.media || subCat?.media?.length === 0) && (
+                                        <p className="text-muted small m-0">
+                                          No media uploaded
+                                        </p>
+                                      )}
                                     </div>
+                                  </div>
                                 </div>
                               )}
                             </div>
@@ -1165,27 +1175,27 @@ const SummaryEstimate = () => {
                           style={{ fontSize: "15px" }}
                         >
                           Total Estimate Price
-                         <div className="cart-cost-note">
-                              <svg
-                                width="14"
-                                height="14"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                              >
-                                <circle cx="12" cy="12" r="10" />
-                                <line x1="12" y1="16" x2="12" y2="12" />
-                                <circle cx="12" cy="8" r="1.2" fill="currentColor" stroke="none" />
-                              </svg>{"  "}
-                              <span style={{fontSize:'11px',color:'#8B1414'}}>This estimate is based on Sevaserve’s experience. The final price will be provided once the quote has been reviewed and approved in person.</span>
+                          <div className="cart-cost-note">
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <circle cx="12" cy="12" r="10" />
+                              <line x1="12" y1="16" x2="12" y2="12" />
+                              <circle cx="12" cy="8" r="1.2" fill="currentColor" stroke="none" />
+                            </svg>{"  "}
+                            <span style={{ fontSize: '11px', color: '#8B1414' }}>This estimate is based on Sevaserve’s experience. The final price will be provided once the quote has been reviewed and approved in person.</span>
                           </div>
-                          
+
                         </p>
-                        
+
                         <span
                           className="fw-bold text-danger h5 m-0"
                           style={{ color: "#8B1414" }}
@@ -1288,6 +1298,14 @@ const SummaryEstimate = () => {
       {/* Close hone par router.back() nahi hoga, page pe hi rahega */}
       <AddCardModal
         isOpen={showAddCardModal}
+        returnUrl={(() => {
+          const returnParams = new URLSearchParams(searchParams.toString());
+          if (!returnParams.get("requestedId") && activeRequestId) {
+            returnParams.set("requestedId", String(activeRequestId));
+          }
+          const query = returnParams.toString();
+          return query ? `/summary-estimate?${query}` : "/summary-estimate";
+        })()}
         setIsOpen={(open) => {
           setShowAddCardModal(open);
           if (!open) {
@@ -1304,7 +1322,7 @@ const SummaryEstimate = () => {
             }
           }
         }}
-        // onClose undefined — close hone par router.back() NAHI hoga, usi page par rahega
+      // onClose undefined — close hone par router.back() NAHI hoga, usi page par rahega
       />
     </>
   );

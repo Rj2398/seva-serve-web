@@ -51,22 +51,7 @@ const LogOutModal = () => {
 
   return (
     <>
-      {isLoggingOut && (
-        <div style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          width: "100vw",
-          height: "100vh",
-          backgroundColor: "rgba(255, 255, 255, 0.9)",
-          zIndex: 999999,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center"
-        }}>
-          <LogoLoader />
-        </div>
-      )}
+      {isLoggingOut && <LogoLoader />}
       <div
         className="modal fade welcome"
         id="logout-popup"

@@ -41,7 +41,6 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
   const [checkoutData, setCheckoutData] = useState<any>();
   console.log(checkoutData, "check out data*******");
   const [paymentMethod, setPaymentMethod] = useState<any>("4");
-  const isCardOrPayPal = paymentMethod === "4" || paymentMethod === "1";
 
   const isFirstPayment =
     checkoutData?.first_payment_status === true ||
@@ -74,14 +73,64 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
     fetchCheckoutDetails();
   }, [bookingId]);
 
-  const initialPayment =
-    checkoutData?.job_summary?.initial_deposit?.amount || 0;
+  const parseGatewayCharge = (chargeData: unknown): number | null => {
+    if (chargeData == null || chargeData === "") return null;
+    if (typeof chargeData === "number" || typeof chargeData === "string") {
+      const parsed = Number(chargeData);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+    if (typeof chargeData === "object") {
+      const record = chargeData as Record<string, unknown>;
+      const rawFee =
+        record.total_fee ??
+        record.fee ??
+        record.amount ??
+        record.charge ??
+        null;
+      if (rawFee == null || rawFee === "") return null;
+      const parsed = Number(rawFee);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+    return null;
+  };
+
+  const initialPayment = Number(
+    checkoutData?.job_summary?.initial_deposit?.amount || 0
+  );
+  const paypalGatewayCharge = parseGatewayCharge(
+    checkoutData?.job_summary?.paypal_charges
+  );
+  const cardGatewayCharge = parseGatewayCharge(
+    checkoutData?.job_summary?.card_charges
+  );
   const paypalInitialPayment =
-    checkoutData?.job_summary?.initial_deposit?.paypal_amount ??
-    initialPayment;
-  const selectedInitialPayment = isCardOrPayPal
-    ? paypalInitialPayment
-    : initialPayment;
+    paypalGatewayCharge != null
+      ? Number((initialPayment + paypalGatewayCharge).toFixed(2))
+      : checkoutData?.job_summary?.paypal_charges?.payable_amount != null
+        ? Number(checkoutData.job_summary.paypal_charges.payable_amount)
+        : checkoutData?.job_summary?.initial_deposit?.paypal_amount != null
+          ? Number(checkoutData.job_summary.initial_deposit.paypal_amount)
+          : initialPayment;
+  const cardInitialPayment =
+    cardGatewayCharge != null
+      ? Number((initialPayment + cardGatewayCharge).toFixed(2))
+      : checkoutData?.job_summary?.card_charges?.payable_amount != null
+        ? Number(checkoutData.job_summary.card_charges.payable_amount)
+        : checkoutData?.job_summary?.initial_deposit?.card_amount != null
+          ? Number(checkoutData.job_summary.initial_deposit.card_amount)
+          : initialPayment;
+  const activeGatewayCharge =
+    paymentMethod === "1"
+      ? paypalGatewayCharge
+      : paymentMethod === "4"
+        ? cardGatewayCharge
+        : null;
+  const selectedInitialPayment =
+    paymentMethod === "1"
+      ? paypalInitialPayment
+      : paymentMethod === "4"
+        ? cardInitialPayment
+        : initialPayment;
   const remainingPayment = checkoutData?.job_summary?.remaining_amount || 0;
 
   const totalCost =
@@ -575,38 +624,20 @@ const CheckOutContent = ({ bookingData }: CheckOutProps) => {
                         <span>${initialPayment.toFixed(2)}</span>
                       </p>
 
-                      {isCardOrPayPal ? (
-                        <>
-                          <p>
-                            Payment Gateway Charges
-                            <span>
-                              $
-                              {checkoutData?.job_summary?.paypal_charges?.total_fee?.toFixed(
-                                2
-                              )}
-                            </span>
-                          </p>
-                          <p>
-                            Total Initial Amount
-                            <span>
-                              $
-                              {checkoutData?.job_summary?.initial_deposit?.paypal_amount?.toFixed(
-                                2
-                              )}
-                            </span>
-                          </p>
-                        </>
-                      ) : (
+                      {activeGatewayCharge != null && (
                         <p>
-                          Total Initial Amount
+                          Payment Gateway Charges
                           <span>
-                            $
-                            {checkoutData?.job_summary?.initial_deposit?.amount?.toFixed(
-                              2
-                            )}
+                            ${Number(activeGatewayCharge).toFixed(2)}
                           </span>
                         </p>
                       )}
+                      <p>
+                        Total Initial Amount
+                        <span>
+                          ${Number(selectedInitialPayment).toFixed(2)}
+                        </span>
+                      </p>
 
                     </div>
                   </div>

@@ -81,7 +81,19 @@ const getNotificationScreenType = (data) => {
         titleAndBody.includes("quote") ||
         Boolean(data?.quote_id || data?.quoteId)));
 
-  return isQuoteRemark ? "quote_remarks" : screenType;
+  if (isQuoteRemark) {
+    return "quote_remarks";
+  }
+
+  const isReviewNotification =
+    screenType === "review" ||
+    (screenType === "booking" &&
+      (titleAndBody.includes("how was your service") ||
+        titleAndBody.includes("tap to rate") ||
+        titleAndBody.includes("rate your experience") ||
+        titleAndBody.includes("rate your service")));
+
+  return isReviewNotification ? "review" : screenType;
 };
 
 const getQuoteNotificationStatus = (data, screenType) => {
@@ -110,6 +122,7 @@ const resolveNotificationUrl = (data, screenType) => {
   const targetId = data?.target_id || data?.targetId;
   const quoteId = data?.quote_id || data?.quoteId;
   const bookingId = data?.booking_id || data?.bookingId;
+  const referralId = data?.referral_id || data?.referralId;
 
   switch (screenType) {
     case "quote_remarks":
@@ -156,8 +169,17 @@ const resolveNotificationUrl = (data, screenType) => {
       return "/my-payment";
     }
 
-    case "booking":
     case "review": {
+      const id = bookingId || targetId;
+      if (id) {
+        return `/booking?tab=previous&bookingId=${encodeURIComponent(
+          String(id)
+        )}`;
+      }
+      return "/booking?tab=previous";
+    }
+
+    case "booking": {
       const id = bookingId || targetId;
       if (id) {
         return `/booking?bookingId=${encodeURIComponent(String(id))}`;
@@ -165,9 +187,25 @@ const resolveNotificationUrl = (data, screenType) => {
       return "/booking";
     }
 
+    case "referral_reward": {
+      if (bookingId) {
+        return `/my-payment?bookingId=${encodeURIComponent(String(bookingId))}`;
+      }
+      return "/my-payment";
+    }
+
     case "referral":
     case "referral_earned":
+    case "referral_receive":
+    case "referral_received":
+    case "referral_recieve":
+    case "refer_receive": {
+      const id = targetId || referralId;
+      if (id) {
+        return `/referral?referralId=${encodeURIComponent(String(id))}`;
+      }
       return "/referral";
+    }
 
     case "profile":
       return "/profile";

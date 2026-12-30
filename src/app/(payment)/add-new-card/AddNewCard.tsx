@@ -130,6 +130,12 @@ function AddNewCardForm() {
   const planType = searchParams.get("type");
   const planAmount = searchParams.get("amount");
   const quoteId = searchParams.get("quote_id");
+  const returnUrl = searchParams.get("return_url");
+  const shouldReturnToSummaryEstimate = Boolean(
+    returnUrl &&
+      returnUrl.startsWith("/summary-estimate") &&
+      !returnUrl.startsWith("//")
+  );
   const returnToCheckout =
     searchParams.get("return_to") === "checkout" &&
     Boolean(searchParams.get("return_booking_id"));
@@ -346,6 +352,7 @@ zQIDAQAB
 
       let isFirstSavedCard = false;
       const hasPaymentContext =
+        shouldReturnToSummaryEstimate ||
         bookingId ||
         quoteId ||
         (planId && planId !== "null" && planAmount && planAmount !== "null");
@@ -381,8 +388,28 @@ zQIDAQAB
 
       if (response.success) {
         console.log("Response from card add:", response);
+        try {
+          const userStr = localStorage.getItem("user");
+          if (userStr) {
+            const parsed = JSON.parse(userStr);
+            if (parsed && typeof parsed === "object") {
+              parsed.hasCard = true;
+              if (parsed.user && typeof parsed.user === "object") {
+                parsed.user.hasCard = true;
+              }
+              if (parsed.data && typeof parsed.data === "object") {
+                parsed.data.hasCard = true;
+              }
+              localStorage.setItem("user", JSON.stringify(parsed));
+            }
+          }
+        } catch {
+          // Non-blocking storage sync.
+        }
         toast.success("Card added successfully!", { id: toastId });
-        if (isFirstSavedCard) {
+        if (shouldReturnToSummaryEstimate && returnUrl) {
+          router.push(returnUrl);
+        } else if (isFirstSavedCard) {
           router.push("/");
         } else if (bookingId || quoteId) {
           router.push(

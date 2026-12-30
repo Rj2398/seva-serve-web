@@ -1,6 +1,7 @@
 "use client";
 import { globalServerRequest } from "@/actions/globalApi";
-import React, { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import {
   FaChevronDown,
@@ -61,9 +62,14 @@ const RefferalHistory = ({ initialReferralData }: Props) => {
     return null;
   };
 
+  const searchParams = useSearchParams();
+  const referralIdParam = searchParams.get("referralId");
+
   const [historyData, setHistoryData] = useState<any[]>(
     extractArray(initialReferralData.all)
   );
+  const historyDataRef = useRef<any[]>(historyData);
+  historyDataRef.current = historyData;
   const [activeFilter, setActiveFilter] = useState<"All" | ReferralStatus>(
     "All"
   );
@@ -74,18 +80,54 @@ const RefferalHistory = ({ initialReferralData }: Props) => {
   const [referralDetail, setReferralDetail] = useState<any | null>(null);
   const [loadingDetails, setLoadingDetails] = useState<boolean>(false);
 
-  const handleOpenDetails = async (item: any) => {
+  const findReferralItemById = useCallback(
+    (id: string | number) => {
+      const idStr = String(id);
+      const pools = [
+        historyDataRef.current,
+        extractArray(initialReferralData.all),
+        extractArray(initialReferralData.pending),
+        extractArray(initialReferralData.paid),
+        extractArray(initialReferralData.expired),
+      ];
+
+      for (const list of pools) {
+        const match = list.find((entry: any) => String(entry?.id) === idStr);
+        if (match) return match;
+      }
+
+      return { id };
+    },
+    [initialReferralData]
+  );
+
+  const lastOpenedViaEventRef = useRef<{ id: string; at: number } | null>(null);
+
+  const handleOpenDetails = useCallback(async (item: any) => {
+    const rawId = item?.id;
+    const normalizedId =
+      typeof rawId === "string" &&
+      rawId.trim() !== "" &&
+      Number.isFinite(Number(rawId))
+        ? Number(rawId)
+        : rawId;
+
     setSelectedReferral(item);
     setLoadingDetails(true);
     setReferralDetail(null);
     try {
+      console.log("[RefferalHistory] Calling refer/details with:", {
+        referral_id: normalizedId,
+        item,
+      });
       const res = await globalServerRequest({
         endpoint: "refer/details",
         method: "POST",
         payload: {
-          referral_id: item.id,
+          referral_id: normalizedId,
         },
       });
+      console.log("[RefferalHistory] refer/details response:", res);
       if (res.success && res.data?.success) {
         setReferralDetail(res.data.data);
       } else {
@@ -97,7 +139,54 @@ const RefferalHistory = ({ initialReferralData }: Props) => {
     } finally {
       setLoadingDetails(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const resolvedId =
+      referralIdParam ||
+      (typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("referralId")
+        : null);
+
+    if (resolvedId) {
+      const recent = lastOpenedViaEventRef.current;
+      if (recent && Date.now() - recent.at < 1500) {
+        return;
+      }
+      void handleOpenDetails(findReferralItemById(resolvedId));
+    }
+  }, [referralIdParam, findReferralItemById, handleOpenDetails]);
+
+  useEffect(() => {
+    const handleReferralNotification = (event: Event) => {
+      const { referralId } =
+        (
+          event as CustomEvent<{
+            referralId?: string | number;
+          }>
+        ).detail || {};
+
+      if (referralId) {
+        lastOpenedViaEventRef.current = {
+          id: String(referralId),
+          at: Date.now(),
+        };
+        void handleOpenDetails(findReferralItemById(referralId));
+      }
+    };
+
+    window.addEventListener(
+      "referralNotificationSelected",
+      handleReferralNotification
+    );
+
+    return () => {
+      window.removeEventListener(
+        "referralNotificationSelected",
+        handleReferralNotification
+      );
+    };
+  }, [findReferralItemById, handleOpenDetails]);
 
   const handleCloseDetails = () => {
     setSelectedReferral(null);

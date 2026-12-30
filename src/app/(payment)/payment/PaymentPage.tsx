@@ -216,7 +216,7 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
         initialpayment:
           checkoutData?.job_summary?.initial_deposit_paid?.amount?.toString() ||
           "",
-        remaingPayment: String(cardOrPayPalAmount),
+        remaingPayment: String(Number(cardAmount).toFixed(2)),
         paymenttype: paymentType,
       });
 
@@ -238,20 +238,56 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
     }
   };
 
+  const parseGatewayCharge = (chargeData: unknown): number | null => {
+    if (chargeData == null || chargeData === "") return null;
+    if (typeof chargeData === "number" || typeof chargeData === "string") {
+      const parsed = Number(chargeData);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+    if (typeof chargeData === "object") {
+      const record = chargeData as Record<string, unknown>;
+      const rawFee =
+        record.total_fee ??
+        record.fee ??
+        record.amount ??
+        record.charge ??
+        null;
+      if (rawFee == null || rawFee === "") return null;
+      const parsed = Number(rawFee);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+    return null;
+  };
+
   const currentQuoteId = checkoutData?.quote_id || bookingId;
   const regularRemainingAmount =
     jobSummary?.remaining_cost ??
     jobSummary?.initial_deposit_paid?.amount ??
     0;
-  const cardOrPayPalAmount =
+  const paypalGatewayCharge = parseGatewayCharge(jobSummary?.paypal_charges);
+  const cardGatewayCharge = parseGatewayCharge(jobSummary?.ach_charges);
+  const paypalAmount =
     jobSummary?.payable_amount ??
     jobSummary?.paypal_charges?.payable_amount ??
     regularRemainingAmount;
-  const isCardOrPayPal =
-    selectedMethod === "card" || selectedMethod === "paypal";
-  const payAmount = isCardOrPayPal
-    ? cardOrPayPalAmount
-    : regularRemainingAmount;
+  const cardAmount =
+    jobSummary?.ach_charges?.payable_amount != null
+      ? Number(jobSummary.ach_charges.payable_amount)
+      : cardGatewayCharge != null
+        ? Number((Number(regularRemainingAmount) + cardGatewayCharge).toFixed(2))
+        : regularRemainingAmount;
+  const activeGatewayCharge =
+    selectedMethod === "paypal"
+      ? paypalGatewayCharge
+      : selectedMethod === "card"
+        ? cardGatewayCharge
+        : null;
+  const payAmount =
+    selectedMethod === "paypal"
+      ? paypalAmount
+      : selectedMethod === "card"
+        ? cardAmount
+        : regularRemainingAmount;
 
   const initializeBraintree = async () => {
     try {
@@ -603,15 +639,12 @@ const PaymentPage = ({ bookingData }: CheckOutProps) => {
                             </b>
                           </h6>
                         )}
-                        {isCardOrPayPal &&
-                          jobSummary?.paypal_charges?.total_fee != null && (
+                        {activeGatewayCharge != null && (
                             <h6>
                               Payment Gateway Charge
                               <b>
                                 $
-                                {Number(
-                                  jobSummary.paypal_charges.total_fee
-                                ).toFixed(2)}
+                                {Number(activeGatewayCharge).toFixed(2)}
                               </b>
                             </h6>
                           )}

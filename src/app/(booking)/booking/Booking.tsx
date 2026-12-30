@@ -9,7 +9,7 @@ import DatePopup, {
 import PaymentRemainingPopup from "@/components/modals/bookingmodals/PaymentRemainingPopup";
 import RateContractorPopup from "@/components/modals/bookingmodals/RateContractorPopup";
 import RescheduleRequestSubmit from "@/components/modals/bookingmodals/RescheduleRequestSubmit";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import toast from "react-hot-toast";
@@ -39,10 +39,16 @@ interface BookingProps {
   };
 }
 
+const VALID_BOOKING_TABS = new Set(["upcoming", "previous", "cancelled"]);
+
 export default function Booking({ initialBookingData }: BookingProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab")?.toLowerCase();
+  const initialTab =
+    tabParam && VALID_BOOKING_TABS.has(tabParam) ? tabParam : "upcoming";
   const [myBookingData, setMyBookingData] = useState<any>(initialBookingData);
-  const [activeTab, setActiveTab] = useState("upcoming");
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
   const [bookingId, setbookingId] = useState<number | null>(null);
   const [showCancle, setShowCancle] = useState<boolean>(false);
@@ -181,6 +187,43 @@ export default function Booking({ initialBookingData }: BookingProps) {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (tabParam && VALID_BOOKING_TABS.has(tabParam)) {
+      setActiveTab(tabParam);
+      setPageNo(1);
+    }
+  }, [tabParam]);
+
+  useEffect(() => {
+    const handleBookingNotification = (event: Event) => {
+      const { tab } =
+        (
+          event as CustomEvent<{
+            tab?: string | null;
+            bookingId?: string | number;
+          }>
+        ).detail || {};
+
+      const normalizedTab = tab?.toLowerCase();
+      if (normalizedTab && VALID_BOOKING_TABS.has(normalizedTab)) {
+        setActiveTab(normalizedTab);
+        setPageNo(1);
+      }
+    };
+
+    window.addEventListener(
+      "bookingNotificationSelected",
+      handleBookingNotification
+    );
+
+    return () => {
+      window.removeEventListener(
+        "bookingNotificationSelected",
+        handleBookingNotification
+      );
+    };
+  }, []);
 
   useEffect(() => {
     fetchBookingData(pageNo, activeTab);

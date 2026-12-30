@@ -12,11 +12,13 @@ const paymentStatusStyles: Record<string, { color: string; backgroundColor: stri
     paid: { color: '#34C759', backgroundColor: '#E5F5E5' },
     refund_initiated: { color: 'rgb(51, 128, 217)', backgroundColor: 'rgb(224, 240, 255)' },
     refunded: { color: 'rgb(38, 166, 140)', backgroundColor: 'rgb(217, 245, 237)' },
+    credited: { color: 'rgb(38, 166, 140)', backgroundColor: 'rgb(217, 245, 237)' },
 };
 
 const paymentStatusLabels: Record<string, string> = {
     refund_initiated: 'Refund initiated',
     refunded: 'Refund Completed',
+    credited: 'Credited',
 };
 
 const Payment = () => {
@@ -159,12 +161,19 @@ const Payment = () => {
                                                             const isPaid = status === 'paid';
                                                             const isPending = status === 'pending' || status === 'unpaid';
                                                             const isSubscription = String(item.type || '').toLowerCase() === 'subscription';
-                                                            const statusText = paymentStatusLabels[status] ||
-                                                                status.charAt(0).toUpperCase() + status.slice(1);
-                                                            const statusStyle = paymentStatusStyles[status] || paymentStatusStyles.all;
-                                                            const title = item.category_name
-                                                                ? `${item.category_name}${item.sub_categories && item.sub_categories.length > 0 ? ` - ${item.sub_categories.join(', ')}` : ''}`
-                                                                : `Payment for ${item.type || 'Booking'}`;
+                                                            const isReferralReward = String(item.type || '').toLowerCase() === 'referral_reward';
+                                                            const statusText = isReferralReward
+                                                                ? 'Credited'
+                                                                : paymentStatusLabels[status] ||
+                                                                  status.charAt(0).toUpperCase() + status.slice(1);
+                                                            const statusStyle = isReferralReward
+                                                                ? paymentStatusStyles.refunded
+                                                                : paymentStatusStyles[status] || paymentStatusStyles.all;
+                                                            const title = isReferralReward
+                                                                ? 'Referral Reward'
+                                                                : item.category_name
+                                                                  ? `${item.category_name}${item.sub_categories && item.sub_categories.length > 0 ? ` - ${item.sub_categories.join(', ')}` : ''}`
+                                                                  : `Payment for ${item.type || 'Booking'}`;
                                                             const amountText = item.currency === 'USD' || !item.currency ? `$${item.amount}` : `${item.currency} ${item.amount}`;
                                                             const { date, time } = formatPaidAt(item.paid_at || item.created_at);
                                                             const checkoutUrl = `/checkout?booking_id=${item.booking_id}&initialpayment=${item.payment_type === 'initial' ? item.amount : 0}&remaingPayment=${item.payment_type === 'full' ? item.amount : 0}&paymenttype=${item.payment_type}`;
@@ -218,7 +227,9 @@ const Payment = () => {
 
                                                                         </div>
                                                                         <div className={`paid ${isPending ? 'pending' : ''}`}>
-                                                                            <p className="amount"><span style={{fontSize:"15px"}}>{item?.code}</span></p>
+                                                                            {!isReferralReward && (
+                                                                                <p className="amount"><span style={{fontSize:"15px"}}>{item?.code}</span></p>
+                                                                            )}
                                                                             <h5>
                                                                                 {title}
                                                                             </h5>
@@ -226,10 +237,10 @@ const Payment = () => {
                                                                             {/* <p className="amount">Amount : <span>{isPaid ? `-${amountText}` : ''}</span></p> */}
                                                                             <p className="amount">
                                                                             Amount : <span>
-                                                                                {status === "paid"
-                                                                                ? `-${amountText}`
-                                                                                : status === "refunded"
-                                                                                    ? `+${amountText}`
+                                                                                {isReferralReward || status === "refunded" || status === "credited"
+                                                                                ? `+${amountText}`
+                                                                                : status === "paid"
+                                                                                    ? `-${amountText}`
                                                                                     : amountText}
                                                                             </span>
                                                                             </p>
@@ -239,12 +250,12 @@ const Payment = () => {
                                                                     <div className="right-payments-body">
                                                                         <span className="payment-status-badge" style={statusStyle}>
                                                                             <img
-                                                                                src={isPaid ? "images/inner-page/paidcircle-tick.svg" : "images/inner-page/pending-clock-icon.svg"}
+                                                                                src={isPaid || isReferralReward ? "images/inner-page/paidcircle-tick.svg" : "images/inner-page/pending-clock-icon.svg"}
                                                                                 alt=""
                                                                             />
                                                                             {statusText}
                                                                         </span>
-                                                                        {!isSubscription && (
+                                                                        {!isSubscription && !isReferralReward && (
                                                                             <button
                                                                                 className="secondary-cta"
                                                                                 onClick={(event) => {

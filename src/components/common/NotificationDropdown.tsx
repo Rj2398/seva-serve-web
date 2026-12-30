@@ -1,8 +1,8 @@
-// import React, { useEffect, useState } from "react";
 import React, { useEffect, useState, useRef } from "react";
-// import { notifications } from '../../json/notification.json'
 import { globalServerRequest } from "@/actions/globalApi";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
+import { FiCheck, FiCopy } from "react-icons/fi";
 
 // function getNotificationDetails(title: string) {
 //   console.log("title", title)
@@ -113,6 +113,8 @@ const NotificationDropdown = () => {
   const [pageNo, setPageNo] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [copiedNotifId, setCopiedNotifId] = useState<string | number | null>(null);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 
   const isFetchingRef = useRef(false);
@@ -665,7 +667,7 @@ const handleRedirection = (notif: any) => {
 
   console.log("Clicked notification:", notif);
 
-  let meta = notif.meta || notif.metadata || {};
+  let meta = notif.meta || notif.metadata || notif.data || {};
 
   if (typeof meta === "string") {
     try {
@@ -676,9 +678,20 @@ const handleRedirection = (notif: any) => {
     }
   }
 
-  const screenType = String(
+  let nestedData = meta?.data || notif?.data || {};
+  if (typeof nestedData === "string") {
+    try {
+      nestedData = JSON.parse(nestedData);
+    } catch {
+      nestedData = {};
+    }
+  }
+
+  const rawScreenType = String(
     meta?.screen_type ||
       meta?.screenType ||
+      nestedData?.screen_type ||
+      nestedData?.screenType ||
       notif?.screen_type ||
       notif?.screenType ||
       ""
@@ -689,20 +702,59 @@ const handleRedirection = (notif: any) => {
     .replace(/[-\s]+/g, "_");
 
   const targetId =
-    meta?.target_id || meta?.targetId || notif?.target_id || notif?.targetId;
+    meta?.target_id ||
+    meta?.targetId ||
+    nestedData?.target_id ||
+    nestedData?.targetId ||
+    notif?.target_id ||
+    notif?.targetId;
   const quoteId =
-    meta?.quote_id || meta?.quoteId || notif?.quote_id || notif?.quoteId;
+    meta?.quote_id ||
+    meta?.quoteId ||
+    nestedData?.quote_id ||
+    nestedData?.quoteId ||
+    notif?.quote_id ||
+    notif?.quoteId;
   const bookingId =
-    meta?.booking_id || meta?.bookingId || notif?.booking_id || notif?.bookingId;
-  const isQuoteRemarks = [
-    "quote_remarks",
-    "quote_remark",
-  ].includes(screenType);
+    meta?.booking_id ||
+    meta?.bookingId ||
+    nestedData?.booking_id ||
+    nestedData?.bookingId ||
+    notif?.booking_id ||
+    notif?.bookingId;
+  const referralId =
+    meta?.referral_id ||
+    meta?.referralId ||
+    nestedData?.referral_id ||
+    nestedData?.referralId ||
+    notif?.referral_id ||
+    notif?.referralId;
 
   const title = String(notif.title || "")
     .trim()
     .toLowerCase()
     .replace(/[.!?]+$/, "");
+
+  const body = String(notif.body || meta?.body || "")
+    .trim()
+    .toLowerCase();
+
+  const titleAndBody = `${title} ${body}`;
+
+  const screenType =
+    rawScreenType === "review" ||
+    (rawScreenType === "booking" &&
+      (titleAndBody.includes("how was your service") ||
+        titleAndBody.includes("tap to rate") ||
+        titleAndBody.includes("rate your experience") ||
+        titleAndBody.includes("rate your service")))
+      ? "review"
+      : rawScreenType;
+
+  const isQuoteRemarks = [
+    "quote_remarks",
+    "quote_remark",
+  ].includes(screenType);
 
   let url = "";
   let quoteStatus: string | null = null;
@@ -759,9 +811,9 @@ const handleRedirection = (notif: any) => {
     case "review": {
       const id = bookingId || targetId;
 
-      if (!id) return;
-
-      url = `/booking?bookingId=${encodeURIComponent(String(id))}`;
+      url = id
+        ? `/booking?tab=previous&bookingId=${encodeURIComponent(String(id))}`
+        : "/booking?tab=previous";
       break;
     }
 
@@ -783,9 +835,25 @@ const handleRedirection = (notif: any) => {
       break;
     }
 
-    case "referral_earned":
-      url = "/referral";
+    case "referral_reward": {
+      url = bookingId
+        ? `/my-payment?bookingId=${encodeURIComponent(String(bookingId))}`
+        : "/my-payment";
       break;
+    }
+
+    case "referral":
+    case "referral_earned":
+    case "referral_receive":
+    case "referral_received":
+    case "referral_recieve":
+    case "refer_receive": {
+      const id = targetId || referralId;
+      url = id
+        ? `/referral?referralId=${encodeURIComponent(String(id))}`
+        : "/referral";
+      break;
+    }
 
     case "profile":
       url = "/profile";
@@ -842,18 +910,148 @@ const handleRedirection = (notif: any) => {
   router.push(url);
 
   const targetUrl = new URL(url, window.location.origin);
-  if (
-    targetUrl.pathname === window.location.pathname &&
-    targetUrl.search === window.location.search &&
-    targetUrl.pathname === "/quotes"
-  ) {
-    window.dispatchEvent(
-      new CustomEvent("quoteNotificationSelected", {
-        detail: { status: quoteStatus, openRemarks: isQuoteRemarks, quoteId: quoteId || targetId },
-      })
-    );
+  if (targetUrl.pathname === window.location.pathname) {
+    if (
+      targetUrl.pathname === "/quotes" &&
+      targetUrl.search === window.location.search
+    ) {
+      window.dispatchEvent(
+        new CustomEvent("quoteNotificationSelected", {
+          detail: { status: quoteStatus, openRemarks: isQuoteRemarks, quoteId: quoteId || targetId },
+        })
+      );
+    } else if (
+      targetUrl.pathname === "/booking" &&
+      targetUrl.search === window.location.search
+    ) {
+      window.dispatchEvent(
+        new CustomEvent("bookingNotificationSelected", {
+          detail: {
+            tab: targetUrl.searchParams.get("tab"),
+            bookingId: bookingId || targetId,
+          },
+        })
+      );
+    } else if (targetUrl.pathname === "/referral") {
+      window.dispatchEvent(
+        new CustomEvent("referralNotificationSelected", {
+          detail: {
+            referralId:
+              targetUrl.searchParams.get("referralId") || targetId || referralId,
+          },
+        })
+      );
+    }
   }
 };
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const extractCouponCode = (notif: Record<string, unknown> | null | undefined): string | null => {
+    if (!notif) return null;
+
+    let rawMeta = notif.meta || notif.metadata || {};
+    if (typeof rawMeta === "string") {
+      try {
+        rawMeta = JSON.parse(rawMeta);
+      } catch {
+        rawMeta = {};
+      }
+    }
+    const meta =
+      rawMeta && typeof rawMeta === "object"
+        ? (rawMeta as Record<string, unknown>)
+        : {};
+
+    const explicitCode =
+      meta.coupon_code ||
+      meta.couponCode ||
+      meta.promo_code ||
+      meta.promoCode ||
+      notif.coupon_code ||
+      notif.couponCode ||
+      meta.code;
+
+    if (typeof explicitCode === "string" && explicitCode.trim()) {
+      return explicitCode.trim();
+    }
+
+    const title = String(notif.title || "");
+    const body = String(notif.body || "");
+    const screenType = String(
+      meta.screen_type || meta.screenType || notif.screen_type || ""
+    ).toLowerCase();
+    const combined = `${title} ${body}`;
+
+    const isCouponNotification =
+      screenType.includes("coupon") ||
+      screenType.includes("promo") ||
+      /\bcoupon\b|\bpromo\b/i.test(combined) ||
+      /\byour\s+code\s*[:\-]/i.test(title);
+
+    if (!isCouponNotification) return null;
+
+    const patterns = [
+      /(?:your\s+code|coupon\s*code|promo\s*code)\s*(?:is)?\s*[:\-]\s*([A-Za-z0-9_-]{2,})/i,
+      /(?:apply|use|enter)\s+(?:coupon|promo)(?:\s+code)?\s+([A-Za-z0-9_-]{2,})/i,
+      /(?:coupon|promo)\s+code\s+(?:is\s+)?([A-Za-z0-9_-]{2,})/i,
+      /\bcode\s*[:\-]\s*([A-Za-z0-9_-]{2,})/i,
+    ];
+
+    for (const pattern of patterns) {
+      const titleMatch = title.match(pattern);
+      if (titleMatch?.[1]) return titleMatch[1];
+
+      const bodyMatch = body.match(pattern);
+      if (bodyMatch?.[1]) return bodyMatch[1];
+    }
+
+    return null;
+  };
+
+  const handleCopyCoupon = async (
+    e: React.MouseEvent<HTMLButtonElement>,
+    couponCode: string,
+    notifId: string | number
+  ) => {
+    e.stopPropagation();
+    e.preventDefault();
+
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(couponCode);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = couponCode;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+
+      setCopiedNotifId(notifId);
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+      copyTimeoutRef.current = setTimeout(() => {
+        setCopiedNotifId(null);
+      }, 2000);
+
+      toast.success(`Coupon "${couponCode}" copied!`);
+    } catch (error) {
+      console.error("Failed to copy coupon:", error);
+      toast.error("Failed to copy coupon code");
+    }
+  };
   return (
     <div className="icon bell-icon position-relative dropdown">
       <img
@@ -899,20 +1097,52 @@ const handleRedirection = (notif: any) => {
                 </div>
               </div>
             )}
-            {notificationsData?.map((notif: any) => (
-              <div
-                className="notification-item"
-                key={notif.notificationId}
-                style={{cursor:"pointer"}}
-                onClick={() => handleRedirection(notif)}
-              >
-                <div className="notification-data">
-                  <h3>{notif.title}</h3>
-                  <p>{notif.body}</p>
+            {notificationsData?.map((notif: any) => {
+              const couponCode = extractCouponCode(notif);
+              const isCopied = copiedNotifId === notif.notificationId;
+
+              return (
+                <div
+                  className="notification-item"
+                  key={notif.notificationId}
+                  style={{ cursor: "pointer" }}
+                  onClick={() => handleRedirection(notif)}
+                >
+                  <div className="notification-data">
+                    <h3>
+                      {notif.title}
+                      {couponCode && (
+                        <button
+                          type="button"
+                          className="code-copy"
+                          title={`Copy coupon ${couponCode}`}
+                          aria-label={`Copy coupon ${couponCode}`}
+                          onClick={(e) =>
+                            handleCopyCoupon(e, couponCode, notif.notificationId)
+                          }
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            padding: "4px 8px",
+                            cursor: "pointer",
+                            verticalAlign: "middle",
+                          }}
+                        >
+                          {isCopied ? (
+                            <FiCheck size={13} color="#16a34a" />
+                          ) : (
+                            <FiCopy size={13} color="#991318" />
+                          )}
+                        </button>
+                      )}
+                    </h3>
+                    <p>{notif.body}</p>
+                  </div>
+                  <span>{notif.displayTime}</span>
                 </div>
-                <span>{notif.displayTime}</span>
-              </div>
-            ))}
+              );
+            })}
             {loading && <p style={{ textAlign: "center" }}>Loading...</p>}
           </div>
         </div>
