@@ -12,12 +12,17 @@ const GlobalLoader = () => {
     const container = animationRef.current;
     if (!container) return;
 
+    const clonedAnimationData =
+      typeof structuredClone === "function"
+        ? structuredClone(animationData)
+        : JSON.parse(JSON.stringify(animationData));
+
     const animation = lottie.loadAnimation({
       container,
       renderer: "svg",
       loop: true,
       autoplay: true,
-      animationData,
+      animationData: clonedAnimationData,
       rendererSettings: {
         preserveAspectRatio: "xMidYMid meet",
       },
@@ -30,70 +35,25 @@ const GlobalLoader = () => {
 
   return (
     <div
-      id="seva-custom-loader"
-      className="admin-global-loader"
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100vw",
+        height: "100vh",
+        backgroundColor: "rgba(255, 255, 255, 0.9)",
+        zIndex: 999999,
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      }}
       aria-live="polite"
       aria-busy="true"
     >
-      <div className="admin-global-loader-card">
-        <div
-          ref={animationRef}
-          className="admin-loader-animation"
-        />
-
-        <span>Loading...</span>
-      </div>
-
-      <style jsx>{`
-       .admin-global-loader {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 99999999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-        // .admin-global-loader-card {
-        //   display: flex;
-        //   flex-direction: column;
-        //   align-items: center;
-        //   justify-content: center;
-        //   gap: 4px;
-        //   min-width: 130px;
-        //   padding: 14px 18px;
-        //   border-radius: 12px;
-        //   background: #fff;
-        //   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-        //   color: #991318;
-        //   font-size: 12px;
-        //   font-weight: 600;
-        // }
-
-        .admin-loader-animation {
-          width: 72px;
-          height: 72px;
-          background: transparent;
-        }
-
-        .admin-loader-animation :global(svg) {
-          width: 100%;
-          height: 100%;
-          background: transparent !important;
-        }
-
-        @media (max-width: 767px) {
-          .admin-loader-animation {
-            width: 65px;
-            height: 65px;
-          }
-        }
-      `}</style>
+      <div
+        ref={animationRef}
+        style={{ width: "100px", height: "100px", backgroundColor: "transparent" }}
+      />
     </div>
   );
 };
